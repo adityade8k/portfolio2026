@@ -223,7 +223,7 @@
         {
           "id": "bitsDesignSchoolShowcase2025",
           "title": "BITS Design School Showcase 2025",
-          "thumbnail": "/images/bits-design-school-showcase-2025.svg",
+          "thumbnail": "/images/bits-showcase/cohort-grid.webp",
           "target": "bitsDesignSchoolShowcase2025"
         },
         {
@@ -234,10 +234,12 @@
         },
         {
           "id": "powaiYear1",
-          "title": "Powai: Year 1",
-          "thumbnail": "/images/powai-year-1.svg",
+          "title": "Powai Year One",
+          "thumbnail": "/images/powai-year-one/reception.webp",
           "target": "powaiYear1"
-        },
+        }
+      ],
+      "hiddenProjectItems": [
         {
           "id": "natureOfCodeBranchNotebook",
           "title": "Nature of Code/ Branch Notebook",
@@ -944,7 +946,8 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "BITS Design School Showcase 2025",
-        "image": "/images/bits-design-school-showcase-2025.svg",
+        "image": "/images/bits-showcase/cohort-grid.webp",
+        "imageAlt": "The BITS Design School showcase, with students’ names on red, yellow, and blue blocks.",
         "tags": [
           "SHOWCASE",
           "ARCHIVE",
@@ -952,18 +955,69 @@
           "THREE.JS"
         ],
         "textBlocks": [
-          "An interactive Three.js archive of the BITS Design School Showcase 2025."
+          "An interactive yearbook for BITS Design School’s first cohort. Each block opens a student’s profile."
         ],
+        "link": {
+          "label": "VISIT",
+          "url": "https://bitsdesignschool2025showcase.netlify.app/"
+        },
         "modal": {
           "title": "BITS Design School Showcase 2025",
+          "introHeading": "A time capsule for the first cohort",
           "sections": [
             {
+              "type": "text",
+              "content": "As an Academic Fellow at BITS Design School in Mumbai, I built a showcase for the school’s very first batch. I wanted the students to be able to come back years later, find the people they studied with, and see how they described themselves as first-year designers."
+            },
+            {
               "type": "image",
-              "src": "/images/bits-design-school-showcase-2025.svg",
-              "alt": "BITS Design School Schowcase 2025"
+              "src": "/images/bits-showcase/cohort-grid.webp",
+              "width": 1512,
+              "height": 945,
+              "alt": "An isometric grid of student names beside the BITS Design School Showcase 2025 title.",
+              "caption": "The founding cohort, one block per student."
+            },
+            {
+              "type": "link",
+              "label": "Explore the 2025 showcase",
+              "url": "https://bitsdesignschool2025showcase.netlify.app/"
+            },
+            {
+              "type": "heading",
+              "content": "Finding a classmate"
+            },
+            {
+              "type": "text",
+              "content": "You can drag or swipe across the grid to browse the class. To find a classmate, type their name and press Enter. The camera pans to their block. Click or tap it to read their introduction and follow the links they shared."
+            },
+            {
+              "type": "image",
+              "src": "/images/bits-showcase/avani-navigation.gif",
+              "width": 896,
+              "height": 560,
+              "alt": "A swipe into the middle of the class grid, followed by typing Avani Gawade, pressing Enter, and opening Avani’s highlighted block.",
+              "caption": "Finding Avani Gawade in the first-year cohort.",
+              "fullWidth": true
+            },
+            {
+              "type": "heading",
+              "content": "From Teams to Three.js"
+            },
+            {
+              "type": "text",
+              "content": "I gathered the students’ submissions through the school’s internal Microsoft Teams and organized their names, portraits, introductions, and links into a single JSON list. The site runs entirely in the browser. Three.js uses that list to label the blocks, and the profile panel reads from the same entry when a visitor selects one."
+            },
+            {
+              "type": "image",
+              "src": "/images/bits-showcase/avani-gawade.webp",
+              "width": 1512,
+              "height": 945,
+              "alt": "Avani Gawade’s profile beside the selected block, with a portrait, an introduction, and links to a portfolio, LinkedIn, Instagram, and Behance.",
+              "caption": "Avani’s introduction and portfolio links sit alongside the class grid."
             }
           ],
           "metadata": {
+            "role": "Academic Fellow",
             "years": [
               "2025"
             ],
@@ -973,6 +1027,7 @@
           }
         },
         "metadata": {
+          "role": "Academic Fellow",
           "years": [
             "2025"
           ],
@@ -983,8 +1038,8 @@
         "presentation": {
           "layout": "overview",
           "imageSize": [
-            1200.0,
-            800.0
+            1512,
+            945
           ]
         }
       }
@@ -1210,26 +1265,84 @@
       "id": "powaiYear1",
       "template": "projectDetail",
       "projectDetails": {
-        "title": "Powai: Year 1",
-        "image": "/images/powai-year-1.svg",
+        "title": "Powai Year One",
+        "image": "/images/powai-year-one/reception.webp",
+        "imageAlt": "Colored memory orbs float around the reception desk at BITS Design School’s Powai campus.",
         "tags": [
           "ARCHIVE",
           "STORYTELLING",
           "THREE.JS"
         ],
         "textBlocks": [
-          "The first year of Powai, documented through an interactive Three.js archive."
+          "Revisit BITS Design School’s Powai campus through photographs and memories from its first year."
         ],
+        "link": {
+          "label": "EXPLORE",
+          "url": "https://powaiyearone.netlify.app/"
+        },
         "modal": {
-          "title": "Powai: Year 1",
+          "title": "Powai Year One",
+          "introHeading": "A campus only one batch knew",
           "sections": [
             {
+              "type": "text",
+              "content": "I was an Academic Fellow at BITS Design School when its first batch studied at an interim campus in Powai, Mumbai. After that first year, the school moved to Kalyan. I made Powai Year One at NYU ITP so those students could walk back into the rooms they shared and leave a record of what happened there."
+            },
+            {
               "type": "image",
-              "src": "/images/powai-year-1.svg",
-              "alt": "Powai: Year 1"
+              "src": "/images/powai-year-one/reception.webp",
+              "width": 1512,
+              "height": 893,
+              "alt": "The Powai reception desk beneath the BITS Design School emblem, with glowing memory orbs on either side.",
+              "caption": "The walk begins at reception. Each floating orb marks a memory."
+            },
+            {
+              "type": "link",
+              "label": "Walk through the Powai campus",
+              "url": "https://powaiyearone.netlify.app/"
+            },
+            {
+              "type": "heading",
+              "content": "Walking back into Powai"
+            },
+            {
+              "type": "text",
+              "content": "Scroll past the title and a 3D scan of the campus rotates into view. Choose Explore and you’re standing at the reception desk. I used Three.js to let visitors find their own way past the orange benches and the work on the walls. You can walk with a keyboard and mouse, or turn a phone sideways and use the two thumbsticks."
+            },
+            {
+              "type": "image",
+              "src": "/images/powai-year-one/campus-scan.webp",
+              "width": 1512,
+              "height": 893,
+              "alt": "The campus scan shows an orange bench below a black wing-shaped wall piece, with student work displayed across the room.",
+              "caption": "The orange bench and the work on the walls are preserved in the scan."
+            },
+            {
+              "type": "heading",
+              "content": "A photograph at reception"
+            },
+            {
+              "type": "text",
+              "content": "Walk up to the orb in front of the desk and look at it. A photograph labeled “FOUNDING BATCH” appears, along with the contributor’s caption. Step away and the photograph fades back into the room."
+            },
+            {
+              "type": "video",
+              "src": "/videos/powai-year-one/reception-memory.mp4",
+              "poster": "/images/powai-year-one/founding-batch.webp",
+              "caption": "Approaching the reception desk reveals the founding batch’s group photograph."
+            },
+            {
+              "type": "text",
+              "content": "Anyone can explore. Students from the 2024 cohort can also sign in, choose a spot, and leave a photo with a few words. I used Firebase Storage for the photographs and Firestore for each caption and its position, so the next visitor can find the memory where someone left it."
+            },
+            {
+              "type": "link",
+              "label": "View the project on GitHub",
+              "url": "https://github.com/adityade8k/PowaiYear1"
             }
           ],
           "metadata": {
+            "role": "Design and development",
             "years": [
               "2026"
             ],
@@ -1240,6 +1353,7 @@
           }
         },
         "metadata": {
+          "role": "Design and development",
           "years": [
             "2026"
           ],
@@ -1251,8 +1365,8 @@
         "presentation": {
           "layout": "overview",
           "imageSize": [
-            1200.0,
-            800.0
+            1512,
+            893
           ]
         }
       }
