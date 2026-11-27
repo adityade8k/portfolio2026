@@ -229,7 +229,7 @@
         {
           "id": "xrToneSynthesizerBeatSequencer",
           "title": "XR Tone Synthesizer and Beat Sequencer",
-          "thumbnail": "/images/xr-tone-synthesizer-beat-sequencer.svg",
+          "thumbnail": "/images/xr-synth/slide-28-1.jpg",
           "target": "xrToneSynthesizerBeatSequencer"
         },
         {
@@ -994,22 +994,182 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "XR Tone Synthesizer and Beat Sequencer",
-        "image": "/images/xr-tone-synthesizer-beat-sequencer.svg",
+        "image": "/images/xr-synth/slide-28-1.jpg",
         "tags": [
+          "THREE.JS",
+          "TONE.JS",
           "XR / VR",
           "SOUND",
-          "SYSTEMS"
+          "SYSTEMS",
+          "INTERACTION DESIGN"
         ],
         "textBlocks": [
-          "An XR tone synthesizer and beat sequencer."
+          "A WebXR instrument built with Three.js and Tone.js. Play, shape, and record sounds across five tracks."
         ],
         "modal": {
           "title": "XR Tone Synthesizer and Beat Sequencer",
           "sections": [
             {
+              "type": "text",
+              "content": "I built a synthesizer and step sequencer for my Hedonomic VR Design midterm at NYU ITP. I wanted to bring the physical workflow of music hardware into VR: tapping pads, turning dials, and adjusting controls in space."
+            },
+            {
+              "type": "text",
+              "content": "The project uses React Three Fiber and React XR for the interface, with Tone.js generating the sound. It was also an opportunity to explore how familiar web tools can make building VR applications more accessible to app developers."
+            },
+            {
               "type": "image",
-              "src": "/images/xr-tone-synthesizer-beat-sequencer.svg",
-              "alt": "XR Tone Synthesizer and Beat Sequencer"
+              "src": "/images/xr-synth/slide-28-1.jpg",
+              "alt": "The VR synthesizer with waveform controls, tone pads, recording controls, and a five-track note grid.",
+              "caption": "The VR synthesizer with waveform controls, tone pads, recording controls, and a five-track note grid.",
+              "width": 1600,
+              "height": 900
+            },
+            {
+              "type": "link",
+              "label": "Try the VR synthesizer",
+              "url": "https://vrbeatmaker.netlify.app/"
+            },
+            {
+              "type": "link",
+              "label": "Watch the final demonstration",
+              "url": "https://docs.google.com/file/d/1W0Fc_CpTZLqJeuHwWlw1h1DU4v8dPLOn/preview"
+            },
+            {
+              "type": "heading",
+              "content": "From sampler to synthesizer"
+            },
+            {
+              "type": "text",
+              "content": "My Hypercinema project was a sampler built around recorded sounds. Untreated recordings and layering bugs made it difficult to get the result I wanted. For this project, I moved to generating notes with oscillators, building on a small synthesizer I had made with p5.sound."
+            },
+            {
+              "type": "text",
+              "content": "Before moving into VR, I built a Tone.js prototype to test overlapping notes, polyphony, ADSR envelopes, and reverb. This let me work through the sound logic before connecting it to a spatial interface."
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-13-1.jpg",
+              "alt": "The early Tone.js prototype used to test synthesis, envelopes, and reverb.",
+              "caption": "The early Tone.js prototype used to test synthesis, envelopes, and reverb.",
+              "width": 1600,
+              "height": 1600
+            },
+            {
+              "type": "link",
+              "label": "Try the Tone.js prototype",
+              "url": "https://tonejs-synthesizer.netlify.app/"
+            },
+            {
+              "type": "heading",
+              "content": "Building the interaction components"
+            },
+            {
+              "type": "text",
+              "content": "I started with simple Blender models and arranged them into a wireframe. When I ran into problems accessing and changing the imported model parts, I rebuilt the controls using Three.js planes, cubes, cylinders, and spheres."
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-16-1.jpg",
+              "alt": "The Blender wireframe arranging the synth, tone pads, and recording controls.",
+              "caption": "The Blender wireframe arranging the synth, tone pads, and recording controls.",
+              "width": 1600,
+              "height": 589
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-16-2.jpg",
+              "alt": "Early Blender sketches for the interface components.",
+              "caption": "Early Blender sketches for the interface components.",
+              "width": 1600,
+              "height": 889
+            },
+            {
+              "type": "text",
+              "content": "Each component supports hand poke and controller ray interactions. I mapped the animations to the pointer movement to give the controls a sense of physical feedback. These reusable controls became the building blocks for the synth and recorder."
+            },
+            {
+              "type": "heading",
+              "content": "Shaping and playing a sound"
+            },
+            {
+              "type": "text",
+              "content": "The waveform selector and ADSR controls define the sound. The tone pads play notes, while dials change the octave and reverb. I kept the settings in the scene state and gave each one visual or text feedback."
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-25-1.jpg",
+              "alt": "Waveform selection and ADSR controls in the Three.js interface.",
+              "caption": "Waveform selection and ADSR controls in the Three.js interface.",
+              "width": 1600,
+              "height": 1600
+            },
+            {
+              "type": "text",
+              "content": "I wrapped the Tone.js functions in React hooks so the interface components could call them. Each note gets its own oscillator and envelope, allowing multiple notes to overlap. I also added Freeverb while testing the sound in the headset."
+            },
+            {
+              "type": "heading",
+              "content": "Recording and visualizing a composition"
+            },
+            {
+              "type": "text",
+              "content": "The recorder brings together five selectable tracks, individual mute controls, recording, note selection, deletion, and playback. Recorded notes retain the synth settings used to create them, and unmuted tracks play together. The tone pads can still be played over the composition."
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-27-1.jpg",
+              "alt": "The recording console combines track controls, note selection, deletion, and playback.",
+              "caption": "The recording console combines track controls, note selection, deletion, and playback.",
+              "width": 1600,
+              "height": 788
+            },
+            {
+              "type": "text",
+              "content": "With the recorder ready, I needed a way to see the composition. I built a grid inspired by a MIDI pad controller: each row is a track, and each cube is a slot for a note. Making the visualizer a child of the recorder let it share the playback parameters and keep the animation in sync."
+            },
+            {
+              "type": "image",
+              "src": "/images/xr-synth/slide-28-1.jpg",
+              "alt": "The tone visualizer shows recorded notes across five tracks above the instrument controls.",
+              "caption": "The tone visualizer shows recorded notes across five tracks above the instrument controls.",
+              "width": 1600,
+              "height": 900
+            },
+            {
+              "type": "heading",
+              "content": "Performance and what I learned"
+            },
+            {
+              "type": "text",
+              "content": "As I recorded more notes, the application became unstable. Testing led me to two changes: replacing 3D text geometry with bitmap textures to reduce the triangle count, and explicitly disposing of old interaction geometries after animation updates."
+            },
+            {
+              "type": "text",
+              "content": "The result was a functional VR synthesizer and sequencer with the features I had planned. I still want to test it with users, improve the visual design, and revisit the architecture to make it easier to maintain and optimize."
+            },
+            {
+              "type": "heading",
+              "content": "Try it and explore the process"
+            },
+            {
+              "type": "text",
+              "content": "Open the project in a Meta Quest browser and use the in-page Enter VR button to enter the experience. The project was tested in immersive and passthrough modes."
+            },
+            {
+              "type": "link",
+              "label": "Open the VR synthesizer",
+              "url": "https://vrbeatmaker.netlify.app/"
+            },
+            {
+              "type": "link",
+              "label": "View the source code",
+              "url": "https://github.com/adityade8k/VRBeatMakerV1.0"
+            },
+            {
+              "type": "link",
+              "label": "Read the full process presentation",
+              "url": "https://docs.google.com/presentation/d/1dAyukJeaP-7-8a4jPw5dEiqyT-mYfZ6lnIq4byoTxHY/edit"
             }
           ],
           "metadata": {
@@ -1019,7 +1179,9 @@
             "organizations": [
               "NYU ITP"
             ]
-          }
+          },
+          "context": "Hedonomic VR Design midterm · NYU ITP · 2025",
+          "introHeading": "Making music through spatial interfaces."
         },
         "metadata": {
           "years": [
@@ -1032,10 +1194,16 @@
         "presentation": {
           "layout": "overview",
           "imageSize": [
-            1200.0,
-            800.0
+            1600,
+            900
           ]
-        }
+        },
+        "imageAlt": "The VR synthesizer with waveform controls, tone pads, recording controls, and a five-track note grid.",
+        "link": {
+          "label": "TRY IT",
+          "url": "https://vrbeatmaker.netlify.app/"
+        },
+        "tileTitle": "VR Synth +\nStep Sequencer"
       }
     },
     {
