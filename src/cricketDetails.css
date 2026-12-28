@@ -1,8 +1,8 @@
 .cricket-details {
-  --cricket-red: #e23d28;
-  --cricket-blue: #1f5fbf;
-  --cricket-yellow: #f4c430;
-  --division: 3px;
+  --cricket-red: var(--red);
+  --cricket-blue: var(--blue);
+  --cricket-yellow: var(--yellow);
+  --division: 2px;
   --toolbar-height: calc(62px + env(safe-area-inset-top));
   position: fixed;
   inset: 0;
@@ -132,12 +132,11 @@
 .cricket-cover h2 {
   margin: 0;
   width: 100%;
-  font-size: clamp(26px, 8.3vw, 48px);
+  font-size: clamp(30px, 8.8vw, 50px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -.035em;
   text-align: left;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -343,7 +342,7 @@ button.cricket-tag { cursor: pointer; text-decoration: underline; text-underline
 }
 
 @media (min-width: 960px) {
-  .cricket-details { --division: 4px; --toolbar-height: 72px; }
+  .cricket-details { --division: 3px; --toolbar-height: 72px; }
   .cricket-toolbar { grid-template-columns: minmax(0, 1fr) 100px 72px; }
   .cricket-toolbar__label { padding: 22px 32px; font-size: 13px; }
   .cricket-toolbar__name { display: inline; }
@@ -354,14 +353,14 @@ button.cricket-tag { cursor: pointer; text-decoration: underline; text-underline
     grid-template-areas: none;
   }
   .cricket-cover__title { grid-column: 1 / 5; grid-row: 1; padding: 38px 32px; }
-  .cricket-cover h2 { font-size: clamp(26px, 2.8vw, 64px); max-width: 100%; }
+  .cricket-cover h2 { font-size: clamp(29px, 3.15vw, 74px); max-width: 100%; }
   .cricket-cover__accent { grid-column: 5 / 6; grid-row: 1; }
   .cricket-cover__context { grid-column: 1 / 6; grid-row: 2; padding: 24px 32px; }
   .cricket-cover__context p { font-size: 17px; }
   .cricket-tag { font-size: 17px; }
   .cricket-cover__media { grid-column: 6 / 13; grid-row: 1 / 3; display: flex; align-items: center; }
   .cricket-cover__media .cricket-figure { width: 100%; height: auto; }
-  .cricket-cover__media img { max-height: 78svh; }
+  .cricket-cover__media img { max-height: 78svh; background: var(--paper); }
   .cricket-cover--without-context { grid-template-rows: minmax(300px, auto); }
   .cricket-cover--without-context .cricket-cover__media { grid-row: 1; }
   .cricket-cover--without-media { grid-template-rows: minmax(240px, auto) auto; }
@@ -406,7 +405,28 @@ button.cricket-tag { cursor: pointer; text-decoration: underline; text-underline
   }
 }
 
-/* About shares the same panels, with a portrait and a compact contact grid. */
+/* About uses the same grid as the case studies. */
+.about-links { display: flex; flex-wrap: wrap; gap: 0 1.6em; }
+.about-links button {
+  min-height: 44px;
+  font-size: clamp(15px, 1.4vw, 22px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.about-links button::after { content: '↓'; margin-left: .45em; }
+.about-links button:hover { text-decoration: underline; text-underline-offset: .26em; }
+.cricket-details[data-kind="about"] .cricket-cover__title {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(16px, 2.1vw, 40px);
+}
+.cricket-details[data-kind="about"] .cricket-cover h2 { font-size: clamp(48px, 12.5vw, 100px); letter-spacing: -.046em; }
+.cricket-details[data-kind="about"] .cricket-cover__context p {
+  font-size: clamp(18px, 1.75vw, 38px);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
 .cricket-details[data-kind="about"] .cricket-cover__media img {
   max-height: 42svh;
   background: var(--paper);
@@ -424,7 +444,11 @@ button.cricket-tag { cursor: pointer; text-decoration: underline; text-underline
 .cricket-details[data-kind="about"] .cricket-link-panel:nth-child(4) .cricket-link { color: var(--paper); }
 .cricket-details[data-kind="about"] .cricket-link-panel:nth-child(5) { background: var(--paper); }
 @media (min-width: 960px) {
-  .cricket-details[data-kind="about"] .cricket-cover h2 { font-size: clamp(54px, 7vw, 110px); }
-  .cricket-details[data-kind="about"] .cricket-cover__media img { max-height: 58svh; }
+  .cricket-details[data-kind="about"] .cricket-cover h2 { font-size: min(9.2vw, 180px); }
+  .cricket-details[data-kind="about"] .cricket-cover__title { grid-column: 1 / 7; }
+  .cricket-details[data-kind="about"] .cricket-cover__accent { grid-column: 7 / 8; }
+  .cricket-details[data-kind="about"] .cricket-cover__context { grid-column: 1 / 8; }
+  .cricket-details[data-kind="about"] .cricket-cover__media { grid-column: 8 / 13; }
+  .cricket-details[data-kind="about"] .cricket-cover__media img { max-height: 74svh; }
   .cricket-details[data-kind="about"] .cricket-chapter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

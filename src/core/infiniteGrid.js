@@ -214,8 +214,8 @@ export class InfiniteGrid extends THREE.Group {
     this.transform = new THREE.Object3D();
 
     const geometry = new THREE.BoxGeometry(1, 1, 1);
-    this.blocks = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({
-      color: '#f7f3e8', roughness: 0.82, metalness: 0,
+    this.blocks = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({
+      color: '#f7f3e8',
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     }), capacity);
     this.blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -237,13 +237,23 @@ export class InfiniteGrid extends THREE.Group {
     edgeGeometry.instanceCount = 0;
     this.edges = new THREE.LineSegments(edgeGeometry, new THREE.ShaderMaterial({
       vertexShader: `
+        varying vec2 viewport;
         attribute vec3 instanceOffset;
         attribute vec3 instanceSize;
         void main() {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position * instanceSize + instanceOffset, 1.0);
+          viewport = gl_Position.xy / gl_Position.w;
         }
       `,
-      fragmentShader: 'void main() { gl_FragColor = vec4(vec3(0.067), 1.0); }',
+      transparent: true,
+      depthWrite: false,
+      fragmentShader: `
+        varying vec2 viewport;
+        void main() {
+          float fade = 1.0 - smoothstep(0.48, 1.0, length(viewport));
+          gl_FragColor = vec4(0.07, 0.07, 0.07, 0.13 * fade);
+        }
+      `,
       toneMapped: false,
     }));
     this.edges.frustumCulled = false;

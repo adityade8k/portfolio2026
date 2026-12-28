@@ -76,9 +76,9 @@ export class ModalManager {
     this.dialog.focus();
   }
 
-  openPage(data, { origin, onDismiss } = {}) {
+  openPage(data, { origin, onTag, onDismiss } = {}) {
     this.closeModal();
-    this.projectDetails.open(data, origin, { onDismiss, routeManaged: true });
+    this.projectDetails.open(data, origin, { onTag, onDismiss, routeManaged: true });
   }
 
   closePage() {

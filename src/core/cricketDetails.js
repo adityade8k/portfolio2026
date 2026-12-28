@@ -1,3 +1,5 @@
+import { timeline } from '../data/timeline.js';
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -64,7 +66,7 @@ export class ProjectDetails {
     this.root.dataset.kind = data.kind ?? 'project';
     if (this.root.hidden) {
       this.previousFocus = document.activeElement;
-      this.scene = document.querySelector('#scene');
+      this.scene = document.querySelector('#portfolio');
       this.sceneWasInert = this.scene?.inert;
       this.sceneAriaHidden = this.scene?.getAttribute('aria-hidden');
       if (this.scene) {
@@ -103,7 +105,9 @@ export class ProjectDetails {
       article.appendChild(intro);
     }
     if (overview.length) article.appendChild(this.createChapter({ sections: overview }, -1));
-    chapters.forEach((chapter, index) => article.appendChild(this.createChapter(chapter, index)));
+    const isAbout = data.kind === 'about';
+    if (isAbout) article.appendChild(this.createTimeline());
+    chapters.forEach((chapter, index) => article.appendChild(this.createChapter(chapter, isAbout ? index + 1 : index)));
 
     const footer = this.panel('cricket-details__footer', 'left');
     const returnButton = element('button', 'cricket-return', data.returnLabel ?? 'BACK TO PROJECT');
@@ -148,6 +152,21 @@ export class ProjectDetails {
     const title = element('h2', '', data.title);
     title.id = 'cricket-details-title';
     titlePanel.appendChild(title);
+    if (data.kind === 'about') {
+      const nav = element('nav', 'about-links');
+      nav.setAttribute('aria-label', 'On this page');
+      for (const [selector, name] of [['.timeline', 'Work & study'], ['.cricket-chapter', 'Find me']]) {
+        const jump = element('button', '', name);
+        jump.type = 'button';
+        jump.addEventListener('click', () => {
+          const section = this.scroll.querySelector(selector);
+          section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          section.querySelector('a')?.focus({ preventScroll: true });
+        });
+        nav.append(jump);
+      }
+      titlePanel.append(nav);
+    }
     const accent = this.panel('cricket-cover__accent', 'expand');
     accent.style.setProperty('--enter-delay', '100ms');
     accent.setAttribute('aria-hidden', 'true');
@@ -203,6 +222,47 @@ export class ProjectDetails {
       context.appendChild(element('p', '', data.context));
     }
     return context;
+  }
+
+  createTimeline() {
+    const section = element('section', 'timeline');
+    const heading = this.panel('timeline__heading', 'left');
+    const title = element('h3', '', 'Work & study');
+    title.id = 'timeline-title';
+    section.setAttribute('aria-labelledby', title.id);
+    heading.append(element('span', 'cricket-eyebrow', '01'), title);
+
+    const panel = this.panel('timeline__entries', 'right');
+    const list = element('ol', 'timeline__list');
+    for (const entry of timeline) {
+      const item = element('li');
+      const link = element('a', 'timeline__entry');
+      link.dataset.kind = entry.kind;
+      link.href = `#/${encodeURIComponent(`tag:${entry.tag}`)}`;
+      link.setAttribute('aria-label', `${entry.organization}, ${entry.role}, ${entry.dates} (${entry.kind}). View related work`);
+      link.addEventListener('click', (event) => {
+        if (!this.onTag || event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        this.onTag(entry.tag);
+      });
+      const date = element('span', 'timeline__date', entry.dates);
+      date.appendChild(element('span', 'timeline__kind', entry.kind));
+      const detail = element('span', 'timeline__detail');
+      detail.append(element('strong', '', entry.organization), element('span', '', entry.role));
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.setAttribute('viewBox', '0 0 24 24');
+      const path = document.createElementNS(arrow.namespaceURI, 'path');
+      path.setAttribute('d', 'M2 12h19m-8-8 8 8-8 8');
+      arrow.appendChild(path);
+      link.append(date, detail, arrow);
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    panel.appendChild(list);
+    section.append(heading, panel);
+    return section;
   }
 
   createChapter(chapter, index) {

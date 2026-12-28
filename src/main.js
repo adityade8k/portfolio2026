@@ -1,5 +1,9 @@
 import './style.css';
 import './cricketDetails.css';
+import './timeline.css';
+import { createStudio } from './core/studio.js';
+import { createPortfolio } from './core/portfolio.js';
+import { DEFAULT_PALETTE } from './core/utils.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import pagesData from './data/pages.json';
@@ -15,20 +19,22 @@ import { DEFAULT_CAMERA, getCameraDevice, getViewportCameraFrame, getTopDownCame
 import { hasBlockAction, ReadingDrag, ContinuedOrbitDrag } from './core/readingView.js';
 import { getProjectTags, normalizeTag } from './core/projectTags.js';
 import { createTagsPage } from './core/tagDirectory.js';
+import { resultRows, resultBlocks, resultsPerPage } from './core/tagResults.js';
 
 const canvas = document.querySelector('#scene');
-const cameraDebugOverlay = createCameraDebugOverlay();
+const stage = canvas.parentElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const portfolio = createPortfolio(pagesData.pages, { navigate, onView, onHighlight });
+let highlightedTarget = null;
 const fallbackPageId = 'home';
 const fillerRings = 0;
 const floorY = -0.0002;
 const transitionTimeScale = 0.7;
 const blockSwapDurationScale = 0.3 / 0.7;
-const blockTransitionTimeScale = transitionTimeScale * blockSwapDurationScale;
+const blockTransitionTimeScale = reducedMotion.matches ? 0.001 : transitionTimeScale * blockSwapDurationScale;
 const pageSwapTimeScale = 1 / 1.5;
 const cameraTravelTimeScale = 0.7;
-const maxDevicePixelRatio = 3;
-const projectsPerPage = 3;
-const projectRowSlotCount = 5;
+const maxDevicePixelRatio = 2;
 const defaultCameraConfig = {
   mobile: {
     ...DEFAULT_CAMERA,
@@ -48,11 +54,11 @@ const cameraControlsConfig = {
   minZoom: 1.2,
   maxZoom: 4,
   minPolarAngle: THREE.MathUtils.degToRad(0.5),
-  maxPolarAngle: THREE.MathUtils.degToRad(40),
-  minAzimuthAngle: THREE.MathUtils.degToRad(-45),
-  maxAzimuthAngle: THREE.MathUtils.degToRad(45),
+  maxPolarAngle: THREE.MathUtils.degToRad(74),
+  minAzimuthAngle: THREE.MathUtils.degToRad(-80),
+  maxAzimuthAngle: THREE.MathUtils.degToRad(110),
   targetMin: new THREE.Vector3(-2.5, -0.4, -3.8),
-  targetMax: new THREE.Vector3(2.5, 1.2, 3.8),
+  targetMax: new THREE.Vector3(2.5, 3.8, 3.8),
 };
 
 const initialHistoryState = window.history.state ?? {};
@@ -64,28 +70,31 @@ restoreNavigationPages(initialHistoryState, getPageIdFromUrl(), (page) => {
 const initialOverlayPageId = pagesData.pages.find((page) => page.id === getPageIdFromUrl() && page.template === 'overlay')?.id;
 const stateManager = new StateManager(pagesData, getInitialPageId());
 
+portfolio.render(stateManager.getCurrentPage(), getSavedGalleryBackTarget(initialHistoryState));
 let currentCameraViewSize = getCameraLayout().viewSize;
 let viewportBaseViewSize = currentCameraViewSize;
 let viewportCameraDevice = getCurrentCameraDevice();
+let narrowStage = stage.clientWidth <= 480;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf3f0e8);
+scene.background = new THREE.Color(DEFAULT_PALETTE[0]);
 
-const renderer = new THREE.WebGLRenderer({
-  canvas,
+const context = canvas.getContext('webgl2', {
   antialias: true,
   alpha: false,
   powerPreference: 'high-performance',
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDevicePixelRatio));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+const renderer = context && new THREE.WebGLRenderer({ canvas, context });
+if (renderer) {
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+}
 
 const camera = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 500);
 applyCameraLayout();
 
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new OrbitControls(camera, canvas);
 controls.enabled = cameraControlsConfig.enabled;
 controls.enableDamping = true;
 controls.dampingFactor = cameraControlsConfig.damping;
@@ -103,27 +112,31 @@ controls.update();
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({
-    color: 0x000000,
-    roughness: 0.82,
-    metalness: 0,
-  }),
+  new THREE.ShadowMaterial({ color: 0x382e22, opacity: 0.19 }),
 );
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = floorY;
 floor.receiveShadow = true;
 scene.add(floor);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc0, 2.4));
-
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
-keyLight.position.set(4, 8, 6);
+// On horizontal Lambert surfaces the two lights add up to exactly π.
+// Unshadowed paint therefore has the same sRGB value as the printed index.
+const lightOffset = new THREE.Vector3(-1, 11, 3.5);
+const ambientShare = 0.59;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xece9e0, Math.PI * ambientShare));
+const keyLight = new THREE.DirectionalLight(0xffffff,
+  Math.PI * (1 - ambientShare) * lightOffset.length() / lightOffset.y);
+const frontFill = new THREE.DirectionalLight(0xffffff, Math.PI * 0.32);
+frontFill.position.set(0, 0, 1);
+scene.add(frontFill);
+keyLight.shadow.normalBias = 0.013;
+keyLight.shadow.bias = -0.0003;
 keyLight.castShadow = true;
 keyLight.shadow.camera.left = -8;
 keyLight.shadow.camera.right = 8;
 keyLight.shadow.camera.top = 8;
 keyLight.shadow.camera.bottom = -8;
-keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.mapSize.set(1536, 1536);
 scene.add(keyLight);
 scene.add(keyLight.target);
 const infiniteGrid = new InfiniteGrid();
@@ -143,8 +156,6 @@ const cameraStartQuaternion = new THREE.Quaternion();
 const cameraEndQuaternion = new THREE.Quaternion();
 const cameraTargetObject = new THREE.Object3D();
 const hitFaceNormal = new THREE.Vector3();
-const cameraDebugOffset = new THREE.Vector3();
-const cameraDebugSpherical = new THREE.Spherical();
 const cameraResetThresholds = {
   position: 0.02,
   target: 0.02,
@@ -154,7 +165,7 @@ const cameraResetThresholds = {
 let projectsCarouselPage = 0;
 let previousPageId = fallbackPageId;
 let galleryBackTarget = getSavedGalleryBackTarget(initialHistoryState);
-let currentGroup = buildPageGroup(stateManager.getCurrentPage());
+let currentGroup = renderer ? buildPageGroup(stateManager.getCurrentPage()) : new THREE.Group();
 let hoveredMesh = null;
 let cameraResetAnimationId = 0;
 let isCameraResetting = false;
@@ -179,13 +190,14 @@ window.addEventListener('popstate', handlePopState);
 if (!initialOverlayPageId) syncUrlToPage(stateManager.currentPageId, { replace: true, historyState: getNavigationHistoryState() });
 
 function resize() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const width = stage.clientWidth || 1;
+  const height = stage.clientHeight || 1;
   const aspect = width / height;
   const defaultLayout = getCameraLayout();
   const layout = cameraViewMode === 'top' ? getReadingCameraLayout() : defaultLayout;
   const device = getCurrentCameraDevice();
-  const cameraDeviceChanged = device !== viewportCameraDevice;
+  const cameraDeviceChanged = device !== viewportCameraDevice || narrowStage !== (width <= 480);
+  narrowStage = width <= 480;
   const viewSize = hasInitializedViewport && !cameraDeviceChanged && cameraViewMode !== 'top'
     ? getResizedViewSize(currentCameraViewSize, viewportBaseViewSize, layout.viewSize)
     : layout.viewSize;
@@ -205,32 +217,42 @@ function resize() {
   camera.updateProjectionMatrix();
   controls.update();
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDevicePixelRatio));
-  renderer.setSize(width, height);
+  renderer.setPixelRatio(THREE.MathUtils.clamp(window.devicePixelRatio, 1.5, maxDevicePixelRatio));
+  renderer.setSize(width, height, false);
 }
 
 function animate() {
+  requestAnimationFrame(animate);
+  if (!modalManager.projectDetails.root.hidden && !isPageTransitioning) return;
   if (!activeOverlayPageId && !isCameraResetting && !isPageTransitioning && cameraViewMode === 'default' && !pointerGesture?.returning) {
     clampControlsTarget();
     controls.update();
   }
-  updateCameraDebugOverlay();
+  const studio = currentGroup.userData.update;
+  infiniteGrid.visible = !studio && stateManager.currentPageId !== 'home';
+  if (!isPageTransitioning) studio?.(performance.now(), highlightedTarget, reducedMotion.matches);
   // The light and floor travel with the viewport along the full gallery.
   floor.position.x = controls.target.x;
   floor.position.z = controls.target.z;
-  keyLight.position.set(controls.target.x + 4, 8, controls.target.z + 6);
+  keyLight.position.copy(lightOffset);
+  keyLight.position.x += controls.target.x;
+  keyLight.position.z += controls.target.z;
   keyLight.target.position.set(controls.target.x, 0, controls.target.z);
-  infiniteGrid.update(camera);
+  if (infiniteGrid.visible) infiniteGrid.update(camera);
   renderer.render(scene, camera);
-  requestAnimationFrame(animate);
 }
 
-window.addEventListener('resize', resize);
-resize();
+if (renderer) {
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  animate();
+} else {
+  portfolio.showPoster(stateManager.getCurrentPage());
+}
 if (initialOverlayPageId) openPageOverlay(initialOverlayPageId, { replaceUrl: true });
-animate();
 
 function buildPageGroup(page) {
+  if (page.id === 'home') return createStudio(page);
   const projectNavigation = getProjectNavigation(pagesData.pages, page.id);
   if (projectNavigation) {
     const backTarget = galleryBackTarget;
@@ -273,7 +295,7 @@ function buildSinglePageGroup(page, { galleryTile = false } = {}) {
 function createProjectsLayoutPage(page) {
   return {
     ...page,
-    blocks: [...(page.blocks ?? []), ...createProjectCarouselBlocks(page)],
+    blocks: [...(page.blocks ?? []), ...resultRows(page, pagesData.pages, projectsCarouselPage)],
   };
 }
 
@@ -282,66 +304,6 @@ function buildProjectDynamicGroups(page) {
   return layout
     .filter((blockData) => blockData.carouselDynamic)
     .map((blockData) => createBlock(blockData, textureLoader));
-}
-
-function createProjectCarouselBlocks(page) {
-  const items = getNewestProjectItems(page, pagesData.pages);
-  if (!items.length) return [{
-    id: `${page.id}-empty`, type: 'content', subtype: 'text', carouselDynamic: true,
-    placement: 'center', size: 'wide',
-    content: { text: 'No projects yet.\nThis tag is ready for future work.', fontSize: 0.36, textAlign: 'left', fontWeight: 400 },
-  }];
-  const pageCount = Math.max(1, Math.ceil(items.length / projectsPerPage));
-  const pageIndex = clampIndex(projectsCarouselPage, pageCount);
-  const visibleItems = items.slice(pageIndex * projectsPerPage, pageIndex * projectsPerPage + projectsPerPage);
-  const rowSlots = pickProjectRowSlots(visibleItems.length);
-  const blocks = [
-    {
-      id: 'projects-counter',
-      type: 'content',
-      subtype: 'text',
-      carouselDynamic: true,
-      placement: 'projectCounter',
-      size: 'small',
-      content: { text: `${pageIndex + 1}/${pageCount}`, fontWeight: 700, fontSize: 0.32 },
-    },
-  ];
-
-  visibleItems.forEach((item, index) => {
-    const row = rowSlots[index];
-    const thumbnailOnLeft = Math.random() > 0.5;
-    const groupOnRight = Math.random() > 0.5;
-    const titlePlacement = getProjectTitlePlacement(row, { groupOnRight, thumbnailOnLeft });
-    const thumbnailPlacement = getProjectThumbnailPlacement(row, { groupOnRight, thumbnailOnLeft });
-
-    blocks.push(
-      {
-        id: `projects-${item.id}-title`,
-        type: 'interaction',
-        subtype: 'text',
-        carouselDynamic: true,
-        placement: titlePlacement,
-        size: 'shortWide',
-        content: { label: item.title, fontWeight: 400 },
-        action: { type: 'state', target: item.target },
-      },
-      {
-        id: `projects-${item.id}-thumb`,
-        type: 'interaction',
-        subtype: 'image',
-        carouselDynamic: true,
-        placement: thumbnailPlacement,
-        size: 'small',
-        content: {
-          src: item.thumbnail,
-          alt: `${item.title} thumbnail`,
-        },
-        action: { type: 'state', target: item.target },
-      },
-    );
-  });
-
-  return blocks;
 }
 
 async function goToPage(pageId, options = {}) {
@@ -371,6 +333,7 @@ async function goToPage(pageId, options = {}) {
   }
   if (pageId === lastPageId) {
     const page = stateManager.getCurrentPage();
+    if (!options.preserveOverlay) portfolio.setTitle(page);
     if (page.backTarget) updateGroupBackTarget(currentGroup, page.backTarget);
     if (!options.preserveOverlay) syncUrlToPage(pageId, {
       replace: options.replaceUrl ?? false, historyState: getNavigationHistoryState(page),
@@ -379,6 +342,14 @@ async function goToPage(pageId, options = {}) {
   }
 
   const nextPage = stateManager.goToPage(pageId);
+  if (pageId === 'home') {
+    cameraViewMode = 'default';
+    readingLayout = null;
+    portfolio.setReading(false);
+  }
+  if (nextPage.template === 'projectList') projectsCarouselPage = 0;
+  portfolio.render(nextPage, galleryBackTarget);
+  if (options.preserveOverlay) portfolio.setTitle(stateManager.getPage(activeOverlayPageId));
   pointerGesture = null;
   clearHover();
   if (!options.preservePrevious && !staysInGallery) {
@@ -389,6 +360,11 @@ async function goToPage(pageId, options = {}) {
     historyState: getNavigationHistoryState(nextPage),
   });
 
+  if (!renderer) {
+    portfolio.showPoster(nextPage);
+    return;
+  }
+  viewportBaseViewSize = getCameraLayout().viewSize;
   controls.enabled = false;
   isPageTransitioning = true;
 
@@ -464,12 +440,43 @@ async function goToPage(pageId, options = {}) {
     }
     controls.enabled = !activeOverlayPageId && cameraControlsConfig.enabled && cameraViewMode === 'default';
     syncControlsToCamera();
-    if (queuedNavigation) {
-      const queued = queuedNavigation;
-      queuedNavigation = null;
-      void goToPage(queued.pageId, queued.options);
-    }
+    drainNavigation();
   }
+}
+
+function drainNavigation() {
+  if (!queuedNavigation) return;
+  const { pageId, options } = queuedNavigation;
+  queuedNavigation = null;
+  void goToPage(pageId, options);
+}
+
+function navigate(page, tag, origin) {
+  if (tag) return goToTagPage(tag);
+  if (page === 'tags') return goToTagsDirectory();
+  if (page === 'home' && page === stateManager.currentPageId) return onView('reset');
+  goToPage(page, { origin });
+}
+
+function onView(action, origin) {
+  if (action === 'details') {
+    const details = stateManager.getCurrentPage().projectDetails;
+    activateBlock({ type: 'moreInfo', modal: details.modal }, origin);
+    return;
+  }
+  if (!renderer || isPageTransitioning || transitionManager.isTransitioning) return;
+  if (cameraViewMode === 'top') {
+    void leaveReadingView();
+  } else if (action === 'top') {
+    void enterReadingView();
+  } else {
+    void animateCameraToDefault(450);
+  }
+}
+
+function onHighlight(target) {
+  highlightedTarget = target;
+  portfolio.highlight(target);
 }
 
 function openPageOverlay(pageId, { replaceUrl = false, origin } = {}) {
@@ -489,9 +496,12 @@ function openPageOverlay(pageId, { replaceUrl = false, origin } = {}) {
   syncUrlToPage(pageId, { replace: replaceUrl, historyState: {
     ...getNavigationHistoryState(stateManager.getPage(backgroundPageId)), backgroundPageId, overlayPushed,
   } });
+  portfolio.setTitle(page);
   modalManager.openPage(page.overlay, {
     origin,
+    onTag: tag => goToTagPage(tag, 'tags'),
     onDismiss: () => {
+      portfolio.setTitle(stateManager.getPage(backgroundPageId));
       // User dismissal owns one history step; route-driven closes never do.
       activeOverlayPageId = null;
       controls.enabled = !isPageTransitioning && cameraControlsConfig.enabled && cameraViewMode === 'default';
@@ -507,7 +517,6 @@ function openPageOverlay(pageId, { replaceUrl = false, origin } = {}) {
 }
 
 function closePageOverlay() {
-  if (!activeOverlayPageId) return;
   activeOverlayPageId = null;
   modalManager.closePage();
   controls.enabled = cameraControlsConfig.enabled && cameraViewMode === 'default';
@@ -556,9 +565,10 @@ function handlePointerMove(event) {
     // Reading surfaces stay still; only buttons have the hover lift.
     if (hasBlockAction(hoveredMesh.userData.blockData)
       && hoveredMesh.userData.blockData.subtype !== 'pageIndicator') {
-      hoveredMesh.position.y += 0.06;
+      if (currentGroup.name === 'page-home') onHighlight(hoveredMesh.userData.blockData.action.target);
+      else hoveredMesh.position.y += 0.06;
     }
-    document.body.style.cursor = 'pointer';
+    canvas.style.cursor = 'pointer';
   }
 }
 
@@ -681,7 +691,7 @@ async function updateProjectsCarousel(direction) {
   }
 
   const page = stateManager.getCurrentPage();
-  const pageCount = Math.max(1, Math.ceil(getNewestProjectItems(page, pagesData.pages).length / projectsPerPage));
+  const pageCount = Math.max(1, Math.ceil(getNewestProjectItems(page, pagesData.pages).length / resultsPerPage));
 
   if (pageCount <= 1) {
     return;
@@ -697,10 +707,13 @@ async function updateProjectsCarousel(direction) {
     onTransitionStart: () => infiniteGrid.setExclusions(getBlockFootprints([currentGroup])),
   });
   infiniteGrid.setExclusions(getBlockFootprints([currentGroup]));
+  drainNavigation();
 }
 
 function goToTagsDirectory() {
-  stateManager.upsertPage(createTagsPage(pagesData, { backTarget: stateManager.currentPageId }));
+  const current = stateManager.currentPageId;
+  if (current === 'tags') return;
+  if (!current.startsWith('tag:')) stateManager.upsertPage(createTagsPage(pagesData, { backTarget: current }));
   goToPage('tags');
 }
 
@@ -749,8 +762,8 @@ function updateGroupBackTarget(group, target) {
   });
 }
 
-function goToTagPage(tag) {
-  const tagPage = createTagProjectPage(tag, stateManager.currentPageId);
+function goToTagPage(tag, backTarget = stateManager.currentPageId) {
+  const tagPage = createTagProjectPage(tag, backTarget);
   stateManager.upsertPage(tagPage);
   projectsCarouselPage = 0;
   goToPage(tagPage.id);
@@ -758,6 +771,7 @@ function goToTagPage(tag) {
 
 function createTagProjectPage(tag, backTarget = fallbackPageId) {
   const normalizedTag = normalizeTag(tag);
+  const title = pagesData.pages.find(p => p.id === 'tags')?.tags.find(t => t.id === normalizedTag)?.label ?? tag;
   const matchingItems = getAllProjectItems().filter((item) =>
     (item.tags ?? []).some((itemTag) => normalizeTag(itemTag) === normalizedTag),
   );
@@ -766,65 +780,10 @@ function createTagProjectPage(tag, backTarget = fallbackPageId) {
     id: getTagPageId(tag),
     template: 'projectList',
     backTarget,
-    title: tag.toUpperCase(),
+    title,
     projectItems: matchingItems,
-    blocks: [
-      {
-        id: `${getTagPageId(tag)}-back`,
-        type: 'interaction',
-        placement: 'topLeftStack1',
-        size: 'small',
-        content: { label: 'BACK', fontWeight: 700 },
-        action: { type: 'back', target: backTarget },
-      },
-      {
-        id: `${getTagPageId(tag)}-title`,
-        type: 'content',
-        subtype: 'header',
-        placement: 'top',
-        size: 'wide',
-        content: { text: tag.toUpperCase(), fontWeight: 700 },
-      },
-      ...(matchingItems.length > projectsPerPage ? createProjectListNavBlocks(getTagPageId(tag)) : []),
-      {
-        id: `${getTagPageId(tag)}-home`,
-        type: 'interaction',
-        placement: 'bottomCenter',
-        size: 'small',
-        content: { label: 'HOME', fontWeight: 700 },
-        action: { type: 'state', target: 'home' },
-      },
-    ],
+    blocks: resultBlocks(getTagPageId(tag), title, backTarget, matchingItems.length),
   };
-}
-
-function createProjectListNavBlocks(idPrefix) {
-  return [
-    {
-      id: `${idPrefix}-prev`,
-      type: 'interaction',
-      placement: 'projectPrev',
-      size: 'small',
-      content: {
-        label: 'PREV',
-        fontWeight: 700,
-        iconSrc: '/icons/arrow-left.svg',
-      },
-      action: { type: 'carousel', direction: -1 },
-    },
-    {
-      id: `${idPrefix}-next`,
-      type: 'interaction',
-      placement: 'projectNext',
-      size: 'small',
-      content: {
-        label: 'NEXT',
-        fontWeight: 700,
-        iconSrc: '/icons/arrow-right.svg',
-      },
-      action: { type: 'carousel', direction: 1 },
-    },
-  ];
 }
 
 function getInteractiveHit(event) {
@@ -834,6 +793,10 @@ function getInteractiveHit(event) {
   raycaster.setFromCamera(pointer, camera);
 
   const hits = raycaster.intersectObjects(currentGroup.children, true);
+  if (currentGroup.name === 'page-home') {
+    const hit = hits.find(h => h.object.userData.studioPiece);
+    return hit ? { object: hit.object.userData.studioPiece } : null;
+  }
   const blockHit = hits.find((hit) => hit.object.userData?.isBlockMesh && hit.object.scale.y > 0.01);
 
   if (!blockHit || !isTopFaceHit(blockHit)) {
@@ -845,10 +808,11 @@ function getInteractiveHit(event) {
 
 function clearHover() {
   if (hoveredMesh) {
-    hoveredMesh.position.y = hoveredMesh.userData.originalY;
+    if (currentGroup.name !== 'page-home') hoveredMesh.position.y = hoveredMesh.userData.originalY;
     hoveredMesh = null;
   }
-  document.body.style.cursor = '';
+  canvas.style.cursor = '';
+  if (highlightedTarget) onHighlight(null);
 }
 
 function applyCameraLayout() {
@@ -859,7 +823,7 @@ function applyCameraLayout() {
   camera.lookAt(layout.target);
 }
 
-function applyCameraViewSize(viewSize, aspect = window.innerWidth / window.innerHeight) {
+function applyCameraViewSize(viewSize, aspect = stage.clientWidth / stage.clientHeight) {
   currentCameraViewSize = viewSize;
   camera.left = (-viewSize * aspect) / 2;
   camera.right = (viewSize * aspect) / 2;
@@ -875,7 +839,20 @@ function getCameraLayout(pageId = stateManager.currentPageId) {
     ...defaultCameraConfig[device],
     ...(device === 'mobile' ? presentation?.mobileCamera : {}),
   };
-  const frame = getViewportCameraFrame(window.innerWidth, window.innerHeight, layout);
+  const width = stage.clientWidth || 1;
+  const height = stage.clientHeight || 1;
+  if (pageId === 'home') {
+    const config = { ...layout, azimuthAngleDegrees: 36, polarAngleDegrees: 58 };
+    const target = new THREE.Vector3(0.26, 2.5, -0.18);
+    return { ...config, target, position: target.clone().add(getSceneCameraOffset(config)),
+      viewSize: Math.max(11.8 * height / width, 11.6) * config.zoom };
+  }
+  if (width <= 480) {
+    layout.azimuthAngleDegrees = 17;
+    layout.polarAngleDegrees = 28;
+  }
+  layout.framingZoom = 0.94;
+  const frame = getViewportCameraFrame(width, height, layout);
   const target = layout.target.clone().add(frame.targetOffset);
   const projectNavigation = getProjectNavigation(pagesData.pages, pageId);
   if (projectNavigation) {
@@ -948,49 +925,6 @@ function syncUrlToPage(pageId, { replace = false, historyState = {} } = {}) {
   }
 }
 
-function clampIndex(index, count) {
-  return Math.max(0, Math.min(count - 1, index));
-}
-
-function pickProjectRowSlots(count) {
-  const slots = Array.from({ length: projectRowSlotCount }, (_, index) => index + 1);
-
-  for (let index = slots.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [slots[index], slots[swapIndex]] = [slots[swapIndex], slots[index]];
-  }
-
-  return slots.slice(0, count).sort((a, b) => a - b);
-}
-
-function getProjectTitlePlacement(row, { groupOnRight, thumbnailOnLeft }) {
-  if (groupOnRight && thumbnailOnLeft) {
-    return `projectRow${row}TitleFarRight`;
-  }
-
-  if (thumbnailOnLeft || groupOnRight) {
-    return `projectRow${row}TitleRight`;
-  }
-
-  return `projectRow${row}Title`;
-}
-
-function getProjectThumbnailPlacement(row, { groupOnRight, thumbnailOnLeft }) {
-  if (groupOnRight && thumbnailOnLeft) {
-    return `projectRow${row}ThumbLeftInset`;
-  }
-
-  if (groupOnRight) {
-    return `projectRow${row}ThumbFarRight`;
-  }
-
-  if (thumbnailOnLeft) {
-    return `projectRow${row}ThumbLeft`;
-  }
-
-  return `projectRow${row}Thumb`;
-}
-
 function isProjectListPage(page) {
   return page?.id === 'projects' || page?.template === 'projectList';
 }
@@ -1061,7 +995,7 @@ function getReadingCameraLayout(pageId = stateManager.currentPageId) {
     maxZ: Math.max(...blocks.map((block) => block.worldZ + (block.worldD + 0.08) / 2)) + origin.z,
     height: Math.max(...blocks.map((block) => block.height)) + 0.08,
   };
-  return getTopDownCameraLayout(window.innerWidth, window.innerHeight, bounds, getCurrentCameraDevice() === 'mobile');
+  return getTopDownCameraLayout(stage.clientWidth, stage.clientHeight, bounds, getCurrentCameraDevice() === 'mobile');
 }
 
 async function enterReadingView() {
@@ -1069,6 +1003,7 @@ async function enterReadingView() {
   clearHover();
   syncControlsToCamera();
   cameraViewMode = 'top';
+  portfolio.setReading(true);
   controls.enabled = false;
   readingLayout = getReadingCameraLayout();
   await animateCameraToLayout(readingLayout, 480);
@@ -1077,7 +1012,7 @@ async function enterReadingView() {
 function applyReadingDrag(drag) {
   if (!readingLayout) return;
   // Only a few pixels of movement get through before the release threshold.
-  const unitsPerPixel = readingLayout.viewSize / readingLayout.zoom / window.innerHeight;
+  const unitsPerPixel = readingLayout.viewSize / readingLayout.zoom / stage.clientHeight;
   const outward = readingLayout.position.clone().sub(readingLayout.target).normalize();
   const right = new THREE.Vector3(outward.z, 0, -outward.x).normalize();
   const up = new THREE.Vector3().crossVectors(outward, right);
@@ -1128,6 +1063,7 @@ function finishReadingReturnDrag() {
 async function leaveReadingView(gesture) {
   clearHover();
   cameraViewMode = 'default';
+  portfolio.setReading(false);
   readingLayout = null;
   controls.enabled = false;
   // The destination keeps following the held drag during the tween. After
@@ -1139,6 +1075,7 @@ async function leaveReadingView(gesture) {
 }
 
 function animateCameraToLayout(layout, duration, onProgress, getLiveLayout) {
+  if (reducedMotion.matches) duration = 1;
   const startViewSize = currentCameraViewSize;
   const endViewSize = layout.viewSize ?? startViewSize;
   const changesViewSize = endViewSize !== startViewSize;
@@ -1269,34 +1206,6 @@ function clampControlsTarget() {
     origin.z + cameraControlsConfig.targetMin.z,
     origin.z + cameraControlsConfig.targetMax.z,
   );
-}
-
-function createCameraDebugOverlay() {
-  const overlay = document.createElement('div');
-  overlay.style.position = 'fixed';
-  overlay.style.right = '12px';
-  overlay.style.top = '12px';
-  overlay.style.zIndex = '20';
-  overlay.style.padding = '8px 10px';
-  overlay.style.background = 'rgba(17, 17, 17, 0.78)';
-  overlay.style.color = '#f7f3e8';
-  overlay.style.fontFamily = 'monospace';
-  overlay.style.fontSize = '12px';
-  overlay.style.lineHeight = '1.45';
-  overlay.style.pointerEvents = 'none';
-  overlay.style.whiteSpace = 'pre';
-  document.body.appendChild(overlay);
-  return overlay;
-}
-
-function updateCameraDebugOverlay() {
-  cameraDebugOffset.copy(camera.position).sub(controls.target);
-  cameraDebugSpherical.setFromVector3(cameraDebugOffset);
-
-  cameraDebugOverlay.textContent = [
-    `polarAngleDegrees: ${THREE.MathUtils.radToDeg(cameraDebugSpherical.phi).toFixed(2)}`,
-    `azimuthAngleDegrees: ${THREE.MathUtils.radToDeg(cameraDebugSpherical.theta).toFixed(2)}`,
-  ].join('\n');
 }
 
 function easeInOutCubic(t) {

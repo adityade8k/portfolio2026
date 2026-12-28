@@ -17,10 +17,8 @@ export function createBlock(blockData, textureLoader) {
   group.userData.blockData = blockData;
 
   const geometry = new THREE.BoxGeometry(blockData.worldW, blockData.height, blockData.worldD);
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshLambertMaterial({
     color: blockData.color,
-    roughness: 0.64,
-    metalness: 0.02,
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
