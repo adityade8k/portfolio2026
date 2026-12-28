@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DEFAULT_PALETTE } from './utils.js';
 
 const cellWidth = 1.2;
 const cellDepth = 1;
@@ -214,8 +215,8 @@ export class InfiniteGrid extends THREE.Group {
     this.transform = new THREE.Object3D();
 
     const geometry = new THREE.BoxGeometry(1, 1, 1);
-    this.blocks = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({
-      color: '#f7f3e8',
+    this.blocks = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({
+      color: DEFAULT_PALETTE[0],
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     }), capacity);
     this.blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -250,8 +251,8 @@ export class InfiniteGrid extends THREE.Group {
       fragmentShader: `
         varying vec2 viewport;
         void main() {
-          float fade = 1.0 - smoothstep(0.48, 1.0, length(viewport));
-          gl_FragColor = vec4(0.07, 0.07, 0.07, 0.13 * fade);
+          float fade = 0.66 + 0.22 * smoothstep(0.24, 1.0, length(viewport));
+          gl_FragColor = vec4(0.07, 0.07, 0.07, 0.64 * fade);
         }
       `,
       toneMapped: false,
@@ -267,6 +268,10 @@ export class InfiniteGrid extends THREE.Group {
   }
 
   animateExclusions(exclusions, { duration = 360 } = {}) {
+    if (duration === 0) {
+      this.setExclusions(exclusions);
+      return Promise.resolve();
+    }
     const changes = [
       { regions: subtractRegions(this.exclusions, exclusions), filling: true, progress: 0 },
       { regions: subtractRegions(exclusions, this.exclusions), filling: false, progress: 1 },

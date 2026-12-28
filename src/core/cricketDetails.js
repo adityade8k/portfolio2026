@@ -30,6 +30,14 @@ export function composeProjectDetails(sections = []) {
 // Retain the original export for existing integrations.
 export const composeCricketDetails = composeProjectDetails;
 
+// Use only media identified by the author. Reconstructed demos aren't the broadcast.
+export function getCoverAction(sections = []) {
+  return sections.find(section => section.type === 'video' &&
+    section.caption?.startsWith('Original broadcast excerpt') && section.src)
+    ?? sections.find(section => section.type === 'link' &&
+      section.label === 'Watch the final demonstration' && section.url);
+}
+
 export class ProjectDetails {
   constructor() {
     this.root = element('div', 'cricket-details');
@@ -40,11 +48,23 @@ export class ProjectDetails {
     this.root.tabIndex = -1;
     document.body.appendChild(this.root);
     this.closeTimer = null;
+    const closeOutside = event => {
+      if (!this.sectionMenu || this.sectionMenu.hidden ||
+          this.sectionMenu.contains(event.target) || this.sectionToggle.contains(event.target)) return;
+      this.setSectionsOpen(false);
+    };
+    this.root.addEventListener('pointerdown', closeOutside);
+    this.root.addEventListener('focusin', closeOutside);
     window.addEventListener('keydown', (event) => {
       if (this.root.hidden) return;
       if (event.key === 'Escape') {
         if (document.fullscreenElement) return;
         event.preventDefault();
+        if (this.sectionMenu && !this.sectionMenu.hidden) {
+          this.setSectionsOpen(false);
+          this.sectionToggle.focus({ preventScroll: true });
+          return;
+        }
         this.dismiss();
       } else if (event.key === 'Tab') {
         this.keepFocus(event);
@@ -57,7 +77,7 @@ export class ProjectDetails {
     });
   }
 
-  open(data, origin, { onTag, onDismiss, routeManaged = false } = {}) {
+  open(data, origin, { onTag, onDismiss, routeManaged = false, toolbarTitle = data.title } = {}) {
     clearTimeout(this.closeTimer);
     this.afterClose = null;
     this.onTag = onTag;
@@ -86,10 +106,10 @@ export class ProjectDetails {
     this.root.appendChild(foundation);
     this.scroll = element('div', 'cricket-details__scroll');
     this.root.appendChild(this.scroll);
-    this.scroll.appendChild(this.createToolbar(data));
+    const { hero, introduction, chapters } = composeProjectDetails(data.sections);
+    this.scroll.appendChild(this.createToolbar(data, chapters, toolbarTitle));
 
     const article = element('article', 'cricket-details__article');
-    const { hero, introduction, chapters } = composeProjectDetails(data.sections);
     article.appendChild(this.createCover(data, hero));
     const leadingCopy = [];
     const overview = [...introduction];
@@ -126,13 +146,49 @@ export class ProjectDetails {
     this.root.focus({ preventScroll: true });
   }
 
-  createToolbar(data) {
+  createToolbar(data, chapters, toolbarTitle) {
     const toolbar = element('header', 'cricket-toolbar');
     const label = this.panel('cricket-toolbar__label', 'left');
     label.append(element('span', '', data.eyebrow ?? 'PROJECT'));
-    label.append(element('span', 'cricket-toolbar__name', data.title));
-    const accent = this.panel('cricket-toolbar__accent', 'expand');
-    accent.setAttribute('aria-hidden', 'true');
+    label.append(element('span', 'cricket-toolbar__name', toolbarTitle));
+    this.sectionToggle = null;
+    this.sectionMenu = null;
+    toolbar.appendChild(label);
+    if (data.kind !== 'about' && chapters.length > 1) {
+      this.sectionToggle = element('button', 'cricket-panel cricket-toolbar__sections', 'Sections');
+      this.sectionToggle.type = 'button';
+      this.sectionToggle.dataset.enter = 'expand';
+      this.sectionMenu = element('nav', 'cricket-sections');
+      this.sectionMenu.id = 'cricket-sections';
+      this.sectionMenu.setAttribute('aria-label', 'Project sections');
+      this.sectionToggle.setAttribute('aria-controls', this.sectionMenu.id);
+      this.setSectionsOpen(false);
+      this.sectionToggle.addEventListener('click', () => this.setSectionsOpen(this.sectionMenu.hidden));
+      const entries = [{ title: 'Overview', sections: [] }, ...chapters];
+      entries.forEach(({ title, sections }, i) => {
+        const button = element('button');
+        button.type = 'button';
+        const number = element('span', 'cricket-eyebrow', i ? String(i).padStart(2, '0') : '↑');
+        number.setAttribute('aria-hidden', 'true');
+        button.append(number, element('span', '', title));
+        if (sections.some(item => item.type === 'video')) {
+          const indicator = element('span', 'cricket-sections__video', '▶');
+          indicator.setAttribute('aria-hidden', 'true');
+          button.append(indicator);
+          button.setAttribute('aria-label', title + ' (includes video)');
+        }
+        button.addEventListener('click', () => {
+          this.setSectionsOpen(false);
+          this.jumpTo(i ? '#cricket-chapter-' + i : '#cricket-details-title');
+        });
+        this.sectionMenu.appendChild(button);
+      });
+      toolbar.append(this.sectionToggle, this.sectionMenu);
+    } else {
+      const accent = this.panel('cricket-toolbar__accent', 'expand');
+      accent.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(accent);
+    }
     this.closeButton = element('button', 'cricket-panel cricket-close');
     this.closeButton.dataset.enter = 'right';
     this.closeButton.type = 'button';
@@ -141,8 +197,24 @@ export class ProjectDetails {
     cross.setAttribute('aria-hidden', 'true');
     this.closeButton.appendChild(cross);
     this.closeButton.addEventListener('click', () => this.dismiss());
-    toolbar.append(label, accent, this.closeButton);
+    toolbar.appendChild(this.closeButton);
     return toolbar;
+  }
+
+  setSectionsOpen(open) {
+    this.sectionMenu.hidden = !open;
+    this.sectionToggle.setAttribute('aria-expanded', String(open));
+    if (open) this.sectionMenu.scrollTop = 0;
+  }
+
+  jumpTo(selector) {
+    const target = this.scroll.querySelector(selector);
+    if (!target) return;
+    const container = target.closest('.cricket-chapter__heading, .cricket-cover, .timeline') ?? target;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    container.scrollIntoView({ behavior, block: 'start' });
+    if (!target.matches('video, a')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
   }
 
   createCover(data, hero) {
@@ -152,20 +224,33 @@ export class ProjectDetails {
     const title = element('h2', '', data.title);
     title.id = 'cricket-details-title';
     titlePanel.appendChild(title);
+    const action = getCoverAction(data.sections);
     if (data.kind === 'about') {
       const nav = element('nav', 'about-links');
-      nav.setAttribute('aria-label', 'On this page');
-      for (const [selector, name] of [['.timeline', 'Work & study'], ['.cricket-chapter', 'Find me']]) {
+      nav.setAttribute('aria-label', 'About and contact');
+      for (const section of data.sections) {
+        if (section.type === 'link' && (section.url.endsWith('.pdf') || section.label === 'LinkedIn')) {
+          const link = this.createContent(section);
+          link.className = 'about-links__external';
+          nav.append(link);
+        }
+      }
+      for (const [selector, name] of [['#timeline-title', 'Work & study'], ['.cricket-chapter h3', 'Find me']]) {
         const jump = element('button', '', name);
         jump.type = 'button';
-        jump.addEventListener('click', () => {
-          const section = this.scroll.querySelector(selector);
-          section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-          section.querySelector('a')?.focus({ preventScroll: true });
-        });
+        jump.addEventListener('click', () => this.jumpTo(selector));
         nav.append(jump);
       }
       titlePanel.append(nav);
+    } else if (action) {
+      const watch = action.type === 'video' ? element('button', '', 'Watch broadcast') : this.createContent(action);
+      if (action.type === 'video') {
+        watch.type = 'button';
+        watch.append(element('span', '', '↓'));
+        watch.addEventListener('click', () => this.jumpTo(`video[src="${CSS.escape(action.src)}"]`));
+      }
+      watch.className = 'cricket-cover__watch';
+      titlePanel.append(watch);
     }
     const accent = this.panel('cricket-cover__accent', 'expand');
     accent.style.setProperty('--enter-delay', '100ms');
@@ -192,7 +277,7 @@ export class ProjectDetails {
     if (!years.length && !organizations.length && !metadata.role && !metadata.status && (hasStructuredMetadata || !data.context)) return null;
     const context = this.panel('cricket-cover__context', 'left');
     context.style.setProperty('--enter-delay', '90ms');
-    if (metadata.role) context.appendChild(element('p', 'cricket-eyebrow', metadata.role));
+    if (metadata.role) context.appendChild(element('p', 'cricket-cover__role', metadata.role));
     if (metadata.status) context.appendChild(element('p', 'cricket-eyebrow', metadata.status));
     const groups = element('div', 'cricket-metadata');
     for (const [label, tags] of [['Year', years], ['Organization', organizations]]) {
@@ -380,6 +465,7 @@ export class ProjectDetails {
     if (afterClose) this.afterClose = afterClose;
     if (this.root.dataset.state === 'closing' && !immediate) return;
     clearTimeout(this.closeTimer);
+    if (this.sectionMenu) this.setSectionsOpen(false);
     this.root.querySelectorAll('video').forEach((video) => video.pause());
     // A quick dismissal continues from the current entrance frame.
     this.root.querySelectorAll('.cricket-panel').forEach((panel) => {
@@ -392,6 +478,8 @@ export class ProjectDetails {
     const finish = () => {
       this.root.hidden = true;
       this.root.replaceChildren();
+      this.sectionMenu = null;
+      this.sectionToggle = null;
       if (this.scene) {
         this.scene.inert = this.sceneWasInert;
         if (this.sceneAriaHidden === null) this.scene.removeAttribute('aria-hidden');

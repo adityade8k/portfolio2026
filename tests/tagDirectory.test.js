@@ -20,6 +20,7 @@ test('catalog includes all active topic, year and organization tags plus unassig
   });
   assert.equal(page.tags.filter((tag) => tag.id === 'ai').length, 1);
   assert.equal(page.tags.find((tag) => tag.id === 'ai').kind, 'topic');
+  assert.deepEqual(page.emptyTagIds, ['ai']);
   assert.equal(page.backTarget, 'home');
   assert.equal(createTagsPage(data, { backTarget: 'liveBallData' }).backTarget, 'liveBallData');
   for (const kind of ['topic', 'organization', 'year']) {
@@ -35,7 +36,7 @@ test('catalog includes all active topic, year and organization tags plus unassig
 
 test('catalog normalizes duplicates and excludes inactive pages without changing full labels', () => {
   const page = createTagsPage({
-    unassignedTags: ['AI'],
+    unassignedTags: ['AI', 'Three.js'],
     pages: [
       { id: 'projects', projectItems: [{ target: 'included' }, { target: 'included' }] },
       { id: 'included', projectDetails: { tags: ['  THREE.JS ', 'Three.js', '2026'], metadata: { years: ['2026'], organizations: ['NYU K12 STEM'] } } },
@@ -43,6 +44,7 @@ test('catalog normalizes duplicates and excludes inactive pages without changing
     ],
   });
   assert.equal(page.tags.length, 4);
+  assert.deepEqual(page.emptyTagIds, ['ai']);
   assert.ok(!page.tags.some((tag) => tag.id === 'inactive-noise'));
   assert.equal(page.tags.find((tag) => tag.id === 'nyu-k12-stem').label, 'NYU K12 STEM');
   assert.equal(page.tags.find((tag) => tag.id === '2026').kind, 'year');

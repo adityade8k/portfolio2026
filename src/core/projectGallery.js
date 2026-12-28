@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { getNewestProjectItems, getProjectNavigation } from './projectNavigation.js';
 
 // Arrange the tiles along the horizontal axis of the isometric view.
-const tileSpacing = 11.2;
-const rowAngle = Math.PI / 6;
+const tileSpacing = 16.8;
+const rowAngle = Math.PI / 9;
 
 export function getProjectTilePosition(index) {
   return new THREE.Vector3(

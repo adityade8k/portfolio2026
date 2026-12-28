@@ -99,6 +99,10 @@ export class TransitionManager {
   }
 
   setProjectTileActive(tile, active, progress = 1) {
+    if (active && tile.userData.prepare) {
+      tile.userData.prepare();
+      delete tile.userData.prepare;
+    }
     tile.visible = active;
     getBlockMeshes(tile).forEach((mesh) => { mesh.userData.skipPageTransition = !active; });
     this.setGroupProgress(tile, active ? progress : 0);
@@ -210,7 +214,10 @@ export class TransitionManager {
   }
 
   animateMeshes(meshes, direction, { duration, delays }) {
-    if (meshes.length === 0) {
+    // With reduced motion, commit each layout before the next paint. Even a
+    // one-frame tween can expose the empty space between two project tiles.
+    if (duration === 0 || meshes.length === 0) {
+      meshes.forEach(mesh => this.setMeshProgress(mesh, direction === 'enter' ? 1 : 0));
       return Promise.resolve();
     }
 
@@ -289,7 +296,7 @@ function splitBlockMeshes(group) {
   return { centralMeshes, ringMeshes };
 }
 
-function disposeGroup(group) {
+export function disposeGroup(group) {
   group.traverse((child) => {
     child.geometry?.dispose?.();
 

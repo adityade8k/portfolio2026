@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { getBlockFootprints } from '../src/core/infiniteGrid.js';
+import { getBlockFootprints, InfiniteGrid } from '../src/core/infiniteGrid.js';
 import { TransitionManager } from '../src/core/transitionManager.js';
 
 function block(blockData) {
@@ -28,6 +28,38 @@ function projectTile(x = 0) {
   );
   return tile;
 }
+
+test('reduced motion swaps tiles and their grid reservations without an intermediate frame', async () => {
+  const manager = new TransitionManager({ timeScale: 0 });
+  const grid = new InfiniteGrid();
+  const tile = projectTile();
+  manager.setProjectTileActive(tile, false);
+  await manager.transitionProjectTile({
+    newTile: tile,
+    moveCamera: () => {},
+    clearGrid: () => grid.animateExclusions(getBlockFootprints([tile]), { duration: 0 }),
+  });
+  assert.equal(grid.gridTransitions.length, 0);
+  assert.equal(grid.exclusions.length, 1);
+  assert.equal(tile.visible, true);
+  for (const block of tile.children) assert.equal(block.userData.mesh.scale.y, 1);
+  await manager.animateGroup(tile, 'exit');
+  for (const block of tile.children) assert.equal(block.userData.mesh.scale.y, 0.001);
+});
+
+test('a gallery tile is prepared only once, on its first visit', () => {
+  const manager = new TransitionManager();
+  const tile = new THREE.Group();
+  tile.userData.prepare = () => tile.add(block({ subtype: 'image' }));
+  manager.setProjectTileActive(tile, false);
+  assert.equal(tile.children.length, 0);
+  manager.setProjectTileActive(tile, true, 0);
+  assert.equal(tile.children[0].userData.mesh.scale.y, 0.001);
+  manager.setProjectTileActive(tile, false);
+  manager.setProjectTileActive(tile, true);
+  assert.equal(tile.children.length, 1);
+  assert.equal(tile.children[0].userData.mesh.scale.y, 1);
+});
 
 test('camera arrives at grid, then grid lowers, then the destination rises while the old tile stays up', async () => {
   const manager = new TransitionManager();

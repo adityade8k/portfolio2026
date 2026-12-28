@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { composeProjectDetails } from '../src/core/cricketDetails.js';
+import { readFileSync } from 'node:fs';
+import { composeProjectDetails, getCoverAction } from '../src/core/cricketDetails.js';
 import { getProjectTags, normalizeTag } from '../src/core/projectTags.js';
 
 const text = (content) => ({ type: 'text', content });
@@ -17,6 +18,23 @@ function freezeTree(value) {
   });
   return value;
 }
+
+test('cover shortcuts reuse the original broadcast and headset-free demo without removing either from the story', () => {
+  const { pages } = JSON.parse(readFileSync(new URL('../src/data/pages.json', import.meta.url)));
+  const sectionsFor = id => freezeTree(pages.find(page => page.id === id).projectDetails.modal.sections);
+  const cricket = sectionsFor('liveBallData');
+  const broadcast = getCoverAction(cricket);
+  assert.equal(broadcast.src, '/videos/archive/cricket-live-broadcast.mp4');
+  assert.ok(composeProjectDetails(cricket).chapters.at(-1).sections.includes(broadcast));
+  assert.equal(getCoverAction(cricket.filter(section => section !== broadcast)), undefined);
+  const synth = sectionsFor('xrToneSynthesizerBeatSequencer');
+  const demo = getCoverAction(synth);
+  assert.equal(demo.type, 'link');
+  assert.equal(demo.label, 'Watch the final demonstration');
+  assert.ok(composeProjectDetails(synth).introduction.includes(demo));
+  assert.equal(getCoverAction(sectionsFor('powaiYear1')), undefined);
+  assert.equal(getCoverAction([]), undefined);
+});
 
 test('project overview preserves mixed media before the first heading and promotes only its first image', () => {
   const overview = [text('Opening'), gallery('early-gallery'), video('early-video'), link('early-link')];

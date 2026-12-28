@@ -237,6 +237,26 @@
           "title": "Powai Year One",
           "thumbnail": "/images/powai-year-one/reception.webp",
           "target": "powaiYear1"
+        },
+        {
+          "id": "mementoMoriClock",
+          "title": "Memento Mori Clock",
+          "target": "mementoMoriClock"
+        },
+        {
+          "id": "thodaAurBhuno",
+          "title": "Thoda Aur Bhuno",
+          "target": "thodaAurBhuno"
+        },
+        {
+          "id": "astralProjection",
+          "title": "Astral Projection",
+          "target": "astralProjection"
+        },
+        {
+          "id": "makerSpaceWebsiteRevamp",
+          "title": "Maker Space Website Revamp",
+          "target": "makerSpaceWebsiteRevamp"
         }
       ],
       "hiddenProjectItems": [
@@ -245,12 +265,6 @@
           "title": "Nature of Code/ Branch Notebook",
           "thumbnail": "/images/nature-of-code-branch-notebook.svg",
           "target": "natureOfCodeBranchNotebook"
-        },
-        {
-          "id": "astralProjection",
-          "title": "Astral Projection",
-          "thumbnail": "/images/project-placeholder.svg",
-          "target": "astralProjection"
         },
         {
           "id": "hongOrchestra",
@@ -1521,18 +1535,21 @@
       ]
     },
     {
+      "id": "makerSpaceWebsiteRevamp",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Maker Space Website Revamp",
+        "placeholder": true
+      }
+    },
+    {
       "id": "astralProjection",
       "template": "projectDetail",
       "projectDetails": {
         "title": "Astral Projection",
-        "image": "/images/project-placeholder.svg",
-        "imageAlt": "Placeholder for Astral Projection; project imagery to be added.",
         "placeholder": true,
         "tags": [
           "XR / VR"
-        ],
-        "textBlocks": [
-          "An XR project at NYU ITP. Project documentation is coming soon."
         ],
         "metadata": {
           "years": [
@@ -1541,38 +1558,23 @@
           "organizations": [
             "NYU ITP"
           ]
-        },
-        "presentation": {
-          "layout": "overview",
-          "imageSize": [
-            1200,
-            800
-          ]
-        },
-        "modal": {
-          "title": "Astral Projection",
-          "metadata": {
-            "years": [
-              "2026"
-            ],
-            "organizations": [
-              "NYU ITP"
-            ]
-          },
-          "introHeading": "Documentation coming soon.",
-          "sections": [
-            {
-              "type": "text",
-              "content": "An XR project at NYU ITP. Project documentation is coming soon."
-            },
-            {
-              "type": "image",
-              "src": "/images/project-placeholder.svg",
-              "alt": "Placeholder for Astral Projection.",
-              "caption": "Project imagery to be added."
-            }
-          ]
         }
+      }
+    },
+    {
+      "id": "thodaAurBhuno",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Thoda Aur Bhuno",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "mementoMoriClock",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Memento Mori Clock",
+        "placeholder": true
       }
     },
     {
@@ -1929,13 +1931,13 @@
         },
         {
           "id": "threejsWorkshopNyuTandonMakerspaceDesignLab",
-          "title": "Three.js Workshop @ NYU Makerspace",
+          "title": "Three.js Workshop — NYU MakerSpace",
           "thumbnail": "/images/threejs-workshop-nyu-tandon-makerspace-design-lab.svg",
           "target": "threejsWorkshopNyuTandonMakerspaceDesignLab"
         },
         {
           "id": "nyuK12XrCohort2026",
-          "title": "NYU K12 XR Cohort 2026",
+          "title": "XR Workshop — NYU K12 Cohort 2026",
           "thumbnail": "/images/project-placeholder.svg",
           "target": "nyuK12XrCohort2026"
         },
@@ -1944,6 +1946,11 @@
           "title": "Algorithms of Exploitation",
           "thumbnail": "/images/project-placeholder.svg",
           "target": "algorithmsOfExploitation"
+        },
+        {
+          "id": "reTheTalkingRobot",
+          "title": "RE, the Talking Robot",
+          "target": "reTheTalkingRobot"
         }
       ],
       "blocks": [
@@ -2594,7 +2601,7 @@
       "id": "threejsWorkshopNyuTandonMakerspaceDesignLab",
       "template": "projectDetail",
       "projectDetails": {
-        "title": "Three.js Workshop @ NYU Makerspace",
+        "title": "Three.js Workshop — NYU MakerSpace",
         "image": "/images/threejs-workshop-nyu-tandon-makerspace-design-lab.svg",
         "tags": [
           "THREE.JS",
@@ -2605,12 +2612,12 @@
           "A Three.js creative coding workshop at NYU Makerspace."
         ],
         "modal": {
-          "title": "Three.js Workshop @ NYU Makerspace",
+          "title": "Three.js Workshop — NYU MakerSpace",
           "sections": [
             {
               "type": "image",
               "src": "/images/threejs-workshop-nyu-tandon-makerspace-design-lab.svg",
-              "alt": "Three.js Workshop @ NYU Makerspace"
+              "alt": "Three.js Workshop — NYU MakerSpace"
             }
           ],
           "metadata": {
@@ -2637,6 +2644,14 @@
             800.0
           ]
         }
+      }
+    },
+    {
+      "id": "reTheTalkingRobot",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "RE, the Talking Robot",
+        "placeholder": true
       }
     },
     {
@@ -3798,7 +3813,7 @@
       "id": "nyuK12XrCohort2026",
       "template": "projectDetail",
       "projectDetails": {
-        "title": "NYU K12 XR Cohort 2026",
+        "title": "XR Workshop — NYU K12 Cohort 2026",
         "image": "/images/project-placeholder.svg",
         "imageAlt": "Placeholder for NYU K12 XR Cohort 2026; project imagery to be added.",
         "placeholder": true,
@@ -3827,7 +3842,7 @@
           ]
         },
         "modal": {
-          "title": "NYU K12 XR Cohort 2026",
+          "title": "XR Workshop — NYU K12 Cohort 2026",
           "metadata": {
             "years": [
               "2026"

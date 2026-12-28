@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generateLayout, TILE_GRID } from '../src/core/layoutEngine.js';
-import { getNewestProjectItems } from '../src/core/projectNavigation.js';
+import { getWorkIndexItems } from '../src/core/projectNavigation.js';
 import { getProjectTags, normalizeTag } from '../src/core/projectTags.js';
 import { createTagsPage } from '../src/core/tagDirectory.js';
 import { resultBlocks, resultRows, resultsPerPage } from '../src/core/tagResults.js';
@@ -17,9 +17,19 @@ const results = createTagsPage(data).tags.map(({ id, label }) => {
   return { id: `tag:${id}`, template: 'projectList', blocks, projectItems };
 });
 
-test('tag pages pair each thumbnail with its title in newest-first order and paginate only when needed', () => {
+test('XR results lead with the documented instrument and include the workshop and Astral Projection', () => {
+  const page = results.find(page => page.id === 'tag:xr-vr');
+  const count = Math.ceil(page.projectItems.length / resultsPerPage);
+  const targets = Array.from({ length: count }, (_, i) => resultRows(page, data.pages, i))
+    .flat()
+    .filter(row => row.face === 'result').map(row => row.action.target);
+  assert.equal(targets[0], 'xrToneSynthesizerBeatSequencer');
+  assert.deepEqual(targets.slice(-2), ['nyuK12XrCohort2026', 'astralProjection']);
+});
+
+test('tag pages pair each thumbnail with its title in work index order and paginate only when needed', () => {
   for (const page of results) {
-    const expected = getNewestProjectItems(page, data.pages);
+    const expected = getWorkIndexItems(page, data.pages);
     const count = Math.ceil(expected.length / resultsPerPage);
     assert.ok(page.blocks.every(b => !b.carouselDynamic), page.id);
     const arrows = page.blocks.filter(b => b.action?.type === 'carousel');

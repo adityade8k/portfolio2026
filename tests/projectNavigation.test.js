@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getNewestProjectItems, getProjectNavigation, resolveCategoryPageId } from '../src/core/projectNavigation.js';
+import { getNewestProjectItems, getProjectNavigation, getWorkIndexItems, isWorkCategory, resolveCategoryPageId } from '../src/core/projectNavigation.js';
 
 const item = (target, extra = {}) => ({ target, ...extra });
 const detail = (id, years) => ({ id, projectDetails: { metadata: { years } } });
@@ -18,6 +18,22 @@ test('gallery ordering uses the newest project year and puts undated projects la
   const category = { id: 'projects', projectItems: [item('recent'), item('old'), item('undated'), item('middle')] };
   const pages = [category, detail('recent', ['2026']), detail('old', [2019]), detail('undated', []), detail('middle', ['2024'])];
   assert.deepEqual(targets(getNewestProjectItems(category, pages)), ['recent', 'middle', 'old', 'undated']);
+});
+
+test('only the three work categories open the directory, never a tag result or detail route', () => {
+  for (const id of ['projects', 'experiments', 'teaching']) assert.equal(isWorkCategory(id), true);
+  for (const id of [null, 'tags', 'tag:xr-vr', 'tag:projects', 'powaiYear1']) assert.equal(isWorkCategory(id), false);
+});
+
+test('work index lists documented cases before posters and placeholders without changing gallery order', () => {
+  const category = { id: 'teaching', projectItems: ['old', 'new', 'poster', 'pending'].map(id => item(id)) };
+  const poster = detail('poster', [2025]);
+  poster.projectDetails.modal = { sections: [{ type: 'image' }] };
+  const pending = detail('pending', [2026]);
+  pending.projectDetails.placeholder = true;
+  const pages = freezeTree([category, detail('old', [2022]), detail('new', [2024]), poster, pending]);
+  assert.deepEqual(targets(getWorkIndexItems(category, pages)), ['new', 'old', 'poster', 'pending']);
+  assert.deepEqual(getProjectNavigation(pages, 'new').pageIds, ['pending', 'poster', 'new', 'old']);
 });
 
 test('multiple years, full year ranges, and structured labels or IDs sort by their latest explicit year', () => {

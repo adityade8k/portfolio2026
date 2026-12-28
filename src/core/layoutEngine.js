@@ -132,7 +132,7 @@ function generateProjectDetailLayout(page, grid, palette) {
   const occupancy = createOccupancy(grid.cols, unitRows);
   const blocks = [];
   const details = page.projectDetails ?? {};
-  const overview = details.presentation?.layout === 'overview';
+  const overview = details.placeholder || details.presentation?.layout === 'overview';
   const [imageWidth = 1320, imageHeight = 740] = details.presentation?.imageSize ?? [];
   const imageAspect = imageWidth / imageHeight;
   // Square and portrait work uses the lower six rows, with controls beside it.
@@ -195,7 +195,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     addProjectTagColumn({ page, details, blocks, occupancy, palette, addBlock });
   }
 
-  addBlock({
+  if (details.image) addBlock({
     id: `${page.id}-hero`,
     type: 'content',
     subtype: 'image',
@@ -208,7 +208,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     // allowance retains the existing cricket hero and its narrow normal seams.
     imageMaxDepth: overview ? (tallHero ? 6 - grid.gap : 4) : undefined,
     content: {
-      src: details.image ?? '/images/project-placeholder.jpg',
+      src: details.image,
       alt: details.imageAlt ?? `${details.title ?? page.id} hero image`,
       ...(overview ? { fit: 'contain', imageScale: 0.96 } : {}),
     },
@@ -244,7 +244,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     });
   }
 
-  addBlock({
+  if (details.modal || textBlocks.length) addBlock({
     id: `${page.id}-more`,
     type: 'moreInfo',
     subtype: 'text',

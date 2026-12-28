@@ -1,5 +1,9 @@
 const categoryIds = ['projects', 'experiments', 'teaching'];
 
+export function isWorkCategory(id) {
+  return categoryIds.includes(id);
+}
+
 function latestYear(value) {
   if (Array.isArray(value)) {
     return value.reduce((latest, entry) => Math.max(latest, latestYear(entry)), -Infinity);
@@ -28,15 +32,27 @@ export function getNewestProjectItems(page, pages = []) {
 }
 
 export function resolveCategoryPageId(pages, pageId) {
-  if (!categoryIds.includes(pageId)) return pageId;
+  if (!isWorkCategory(pageId)) return pageId;
 
   const category = pages.find((page) => page.id === pageId);
   return getNewestProjectItems(category, pages)[0]?.target ?? 'home';
 }
 
+// The index leads with documented projects before image-only entries and
+// placeholders. Stable sorting keeps the gallery's year order within each set.
+export function getWorkIndexItems(category, pages) {
+  const rank = new Map(pages.map(({ id, projectDetails }) => {
+    const sections = projectDetails?.modal?.sections;
+    const poster = sections?.length === 1 && sections[0].type === 'image';
+    return [id, projectDetails?.placeholder ? 2 : poster ? 1 : 0];
+  }));
+  return getNewestProjectItems(category, pages)
+    .sort((a, b) => rank.get(a.target) - rank.get(b.target));
+}
+
 export function getProjectNavigation(pages, pageId) {
   const category = pages.find(
-    (page) => categoryIds.includes(page.id) && page.projectItems?.some((item) => item.target === pageId),
+    (page) => isWorkCategory(page.id) && page.projectItems?.some((item) => item.target === pageId),
   );
   if (!category) return null;
 

@@ -6,37 +6,12 @@
     <title>Aditya De — Creative Technologist &amp; Design Educator</title>
     <link rel="icon" href="/icons/ad.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/UniversBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/UniversRegular.ttf" as="font" type="font/ttf" crossorigin />
     <meta name="description" content="Aditya De’s projects, teaching, research and experiments in creative technology, design and browser-based 3D." />
   </head>
   <body>
     <div id="portfolio">
-      <header class="masthead">
-        <a class="monogram" href="#/" data-page="home" aria-label="Aditya De, home">
-          <img src="/icons/ad.svg" width="48" height="50" alt="" />
-        </a>
-        <nav class="primary" aria-label="Main navigation"></nav>
-      </header>
-      <main class="spread">
-        <div class="index"></div>
-        <div class="stage">
-          <canvas id="scene" aria-label="Interactive 3D model. Use the index links for keyboard navigation."></canvas>
-        </div>
-        <div class="view-tools">
-          <span class="gesture">
-            <svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M14 18C7 18 1 15.5 1 12s6.7-6.3 15-6.3S31 8.5 31 12s-5.5 5.9-12 6.1m-9-4 4.5 4-4.5 4"/>
-              <path d="M16 1v13" stroke-dasharray="2 2"/>
-            </svg>
-            Drag to rotate
-          </span>
-          <button data-view="top" type="button">Top view</button>
-          <button data-view="reset" type="button" aria-label="Reset view" title="Reset view">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M3 4v6h6M3.4 10a8.6 8.6 0 1 1 .5 6"/>
-            </svg>
-          </button>
-        </div>
-      </main>
+      <canvas id="scene" aria-label="Interactive portfolio grid. Drag to rotate or open the Catalogue to browse projects with the keyboard."></canvas>
     </div>
     <div class="modal-overlay" data-modal-overlay hidden>
       <section
@@ -54,6 +29,6 @@
         <div class="modal-body" data-modal-body></div>
       </section>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/start.js"></script>
   </body>
 </html>

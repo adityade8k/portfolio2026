@@ -1,4 +1,4 @@
-// Buttons retain their actions; every other block can open the reading view.
+// Only raised keys and links activate on click. Orbit gestures can start anywhere.
 export function hasBlockAction(block) {
   return block.type === 'moreInfo' || Boolean(block.action?.type);
 }

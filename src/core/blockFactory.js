@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { Text } from 'troika-three-text';
 import { isDarkColor } from './utils.js';
+import { createPrint } from './printing.js';
 
 const textureCache = new Map();
 const svgDataUrlCache = new Map();
@@ -44,6 +45,17 @@ export function createBlock(blockData, textureLoader) {
   const topContent = createTopContent(blockData, textureLoader);
   if (topContent) {
     mesh.add(topContent);
+    if (blockData.face) mesh.userData.print = topContent;
+  }
+  if (blockData.face === 'highlight') {
+    const { captionHeight } = blockData.content;
+    const photo = createImagePlane({
+      ...blockData,
+      worldW: blockData.worldW - 0.14,
+      worldD: blockData.worldD - captionHeight - 0.07,
+    }, textureLoader, { scale: 1 });
+    photo.position.z = (0.07 - captionHeight) / 2;
+    mesh.add(photo);
   }
 
   group.position.set(blockData.worldX, 0, blockData.worldZ);
@@ -54,6 +66,7 @@ export function createBlock(blockData, textureLoader) {
 }
 
 function createTopContent(blockData, textureLoader) {
+  if (blockData.face) return createPrint(blockData);
   if (blockData.type === 'filler') {
     return null;
   }

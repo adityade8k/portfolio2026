@@ -28,7 +28,7 @@ export class ModalManager {
   openModal(modalData, { projectId, projectDetails, origin, onTag } = {}) {
     if (projectDetails || projectId === 'liveBallData') {
       this.closeModal();
-      this.projectDetails.open(modalData, origin, { onTag });
+      this.projectDetails.open(modalData, origin, { onTag, toolbarTitle: projectDetails?.tileTitle });
       return;
     }
     this.projectDetails.close(true);
