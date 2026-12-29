@@ -86,6 +86,9 @@ test('every active overview preserves image proportions, exposes metadata tags, 
       if (blank) {
         assert.equal(hero, undefined);
         assert.ok(!blocks.some(b => b.type === 'moreInfo'));
+        if (project.projectDetails.presentation?.layout === 'fillers') {
+          assert.ok(blocks.every(b => b.outsideProject || b.type === 'filler'), project.id);
+        }
       } else {
         const [width, height] = project.projectDetails.presentation.imageSize;
         assert.ok(Math.abs(hero.worldW / hero.worldD - width / height) < 1e-8, project.id);

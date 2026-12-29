@@ -282,6 +282,15 @@ button.cricket-tag { cursor: pointer; text-decoration: underline; text-underline
 .cricket-gallery,
 .cricket-story-row { display: grid; gap: var(--division); }
 
+.cricket-gallery:not(:has(.cricket-figure)) { display: flex; }
+.cricket-media--placeholder {
+  flex: 1;
+  min-height: clamp(64px, 10vw, 144px);
+  background: var(--cricket-blue);
+}
+.cricket-media--placeholder:nth-child(2) { background: var(--cricket-red); }
+.cricket-media--placeholder:nth-child(3) { background: var(--cricket-yellow); }
+
 .cricket-introduction__label {
   padding: 24px 20px;
   background: var(--cricket-blue);

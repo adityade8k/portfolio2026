@@ -257,6 +257,11 @@
           "id": "makerSpaceWebsiteRevamp",
           "title": "Maker Space Website Revamp",
           "target": "makerSpaceWebsiteRevamp"
+        },
+        {
+          "id": "mouseCameraAction",
+          "title": "Mouse Camera Action",
+          "target": "mouseCameraAction"
         }
       ],
       "hiddenProjectItems": [
@@ -1386,6 +1391,17 @@
       }
     },
     {
+      "id": "mouseCameraAction",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Mouse Camera Action",
+        "placeholder": true,
+        "presentation": {
+          "layout": "fillers"
+        }
+      }
+    },
+    {
       "id": "natureOfCodeBranchNotebook",
       "template": "projectDetail",
       "projectDetails": {
@@ -1806,6 +1822,51 @@
       "id": "experiments",
       "template": "projectList",
       "projectItems": [
+        {
+          "id": "inverseKinematics",
+          "title": "Inverse Kinematics",
+          "target": "inverseKinematics"
+        },
+        {
+          "id": "lightPaintingRobot",
+          "title": "Light Painting Robot",
+          "target": "lightPaintingRobot"
+        },
+        {
+          "id": "portraitChallenge",
+          "title": "Portrait Challenge",
+          "target": "portraitChallenge"
+        },
+        {
+          "id": "lotusFlowersEverywhere",
+          "title": "Lotus Flowers Everywhere",
+          "target": "lotusFlowersEverywhere"
+        },
+        {
+          "id": "whatADogDreamsOf",
+          "title": "What a Dog Dreams Of",
+          "target": "whatADogDreamsOf"
+        },
+        {
+          "id": "k12XrSketch",
+          "title": "K-12 XR Sketch",
+          "target": "k12XrSketch"
+        },
+        {
+          "id": "ccnycPoster",
+          "title": "CCNYC Poster",
+          "target": "ccnycPoster"
+        },
+        {
+          "id": "shardGenerator",
+          "title": "Shard Generator",
+          "target": "shardGenerator"
+        },
+        {
+          "id": "empireStateBuildingSimulator",
+          "title": "Empire State Building Simulator",
+          "target": "empireStateBuildingSimulator"
+        },
         {
           "id": "fractalGeneration",
           "title": "Fractal Generation",
@@ -2690,8 +2751,8 @@
           },
           {
             "type": "link",
-            "label": "Résumé 2026",
-            "url": "/files/ADITYADE_CV_2026.pdf"
+            "label": "Résumé Spring 2027",
+            "url": "/files/Aditya_De_CV_Spring_2027.pdf"
           },
           {
             "type": "link",
@@ -3027,6 +3088,78 @@
       }
     },
     {
+      "id": "empireStateBuildingSimulator",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Empire State Building Simulator",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "shardGenerator",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Shard Generator",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "ccnycPoster",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "CCNYC Poster",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "k12XrSketch",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "K-12 XR Sketch",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "whatADogDreamsOf",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "What a Dog Dreams Of",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "lotusFlowersEverywhere",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Lotus Flowers Everywhere",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "portraitChallenge",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Portrait Challenge",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "lightPaintingRobot",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Light Painting Robot",
+        "placeholder": true
+      }
+    },
+    {
+      "id": "inverseKinematics",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Inverse Kinematics",
+        "placeholder": true
+      }
+    },
+    {
       "id": "fractalGeneration",
       "template": "projectDetail",
       "projectDetails": {
@@ -3294,6 +3427,23 @@
               "type": "link",
               "label": "Watch the zoetrope animation",
               "url": "https://www.instagram.com/reel/CusGNlkgM93/"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "type": "image",
+                  "placeholder": true
+                },
+                {
+                  "type": "image",
+                  "placeholder": true
+                },
+                {
+                  "type": "image",
+                  "placeholder": true
+                }
+              ]
             }
           ],
           "metadata": {
@@ -3419,6 +3569,23 @@
               "type": "link",
               "label": "Watch the cyanotype animation",
               "url": "https://www.instagram.com/reel/DB8j7FjNl1i/"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "type": "image",
+                  "placeholder": true
+                },
+                {
+                  "type": "image",
+                  "placeholder": true
+                },
+                {
+                  "type": "image",
+                  "placeholder": true
+                }
+              ]
             }
           ],
           "metadata": {
@@ -3643,6 +3810,19 @@
               "type": "link",
               "label": "Watch the second sound visualization",
               "url": "https://www.instagram.com/reel/DAvlYZjt22Q/"
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "type": "image",
+                  "placeholder": true
+                },
+                {
+                  "type": "image",
+                  "placeholder": true
+                }
+              ]
             }
           ],
           "metadata": {

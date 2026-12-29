@@ -11,9 +11,13 @@ const { pages } = data;
 const byId = new Map(pages.map(page => [page.id, page]));
 const galleryItems = pages.flatMap(page => page.projectItems ?? []);
 
-test('recent projects and workshops each have one visible destination in their own category', () => {
+test('recent projects, experiments and workshops each have one visible destination in their own category', () => {
   const categories = {
-    projects: ['makerSpaceWebsiteRevamp', 'astralProjection', 'thodaAurBhuno', 'mementoMoriClock'],
+    projects: ['makerSpaceWebsiteRevamp', 'astralProjection', 'thodaAurBhuno', 'mementoMoriClock', 'mouseCameraAction'],
+    experiments: [
+      'empireStateBuildingSimulator', 'shardGenerator', 'ccnycPoster', 'k12XrSketch', 'whatADogDreamsOf',
+      'lotusFlowersEverywhere', 'portraitChallenge', 'lightPaintingRobot', 'inverseKinematics',
+    ],
     teaching: ['reTheTalkingRobot', 'nyuK12XrCohort2026', 'threejsWorkshopNyuTandonMakerspaceDesignLab'],
   };
   for (const [category, targets] of Object.entries(categories)) {
@@ -102,7 +106,12 @@ for (const portrait of [false, true]) {
       const indicators = blocks.filter(b => b.subtype === 'pageIndicator');
       assert.deepEqual(indicators.map(b => b.action.target), nav.pageIds);
       assert.deepEqual(indicators.filter(b => b.isCurrentPage).map(b => b.action.target), [target]);
-      assert.equal(face('headline').content.text, details.tileTitle ?? details.title);
+      if (details.presentation?.layout === 'fillers') {
+        assert.ok(blocks.some(b => b.type === 'filler'));
+        assert.ok(blocks.every(b => b.action || b.type === 'filler' || b.face === 'bars'), target);
+      } else {
+        assert.equal(face('headline').content.text, details.tileTitle ?? details.title);
+      }
       if (details.placeholder && !details.modal) {
         assert.equal(face('more'), undefined);
         assert.equal(face('description'), undefined);

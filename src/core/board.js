@@ -154,7 +154,15 @@ export function projectBoard(page, portrait) {
   if (portrait) put('bars', [0, 12.9, 4.05, 1.1], 'bars', paper, 1.25);
   const title = { content: { text: details.tileTitle ?? details.title } };
   if (details.placeholder && !details.modal) {
-    put('title', portrait ? [0, 1.5, 7.2, 6] : [0, 1.45, 9.85, 4.65], 'headline', paper, 1.65, title);
+    const titleRect = portrait ? [0, 1.5, 7.2, 6] : [0, 1.45, 9.85, 4.65];
+    if (details.presentation?.layout === 'fillers') {
+      const [x, z, w, d] = titleRect;
+      put('blue', [x, z, w / 3, d * 2 / 3], null, blue, 1.65);
+      put('yellow', [x, z + d * 2 / 3, w / 3, d / 3], null, yellow, 1.65);
+      put('paper', [x + w / 3, z, w * 2 / 3, d], null, paper, 1.65);
+    } else {
+      put('title', titleRect, 'headline', paper, 1.65, title);
+    }
     put('accent', portrait ? [0, 9.5, 7.2, 3.4] : [9.85, 1.45, 3.35, 6.55],
       null, nav.categoryId === 'teaching' ? blue : red, 1.65);
     addTagRows(put, details, portrait ? [0, 7.5, 7.2, 2] : [0, 6.1, 9.85, 1.9]);

@@ -410,7 +410,12 @@ export class ProjectDetails {
       const gallery = element('div', 'cricket-gallery');
       for (const image of section.images ?? []) {
         const panel = this.panel('cricket-media', 'right');
-        panel.appendChild(this.createImage(image));
+        if (image.placeholder && !image.src) {
+          panel.classList.add('cricket-media--placeholder');
+          panel.setAttribute('aria-hidden', 'true');
+        } else {
+          panel.appendChild(this.createImage(image));
+        }
         gallery.appendChild(panel);
       }
       return gallery;

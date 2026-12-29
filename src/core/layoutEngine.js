@@ -164,7 +164,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     action: { type: 'back', target: page.projectNavigation?.backTarget },
   });
 
-  addBlock({
+  if (details.presentation?.layout !== 'fillers') addBlock({
     id: `${page.id}-title`,
     type: 'content',
     subtype: 'header',
