@@ -28,7 +28,7 @@ export class ModalManager {
   openModal(modalData, { projectId, projectDetails, origin, onTag } = {}) {
     if (projectDetails || projectId === 'liveBallData') {
       this.closeModal();
-      this.projectDetails.open(modalData, origin, { onTag });
+      this.projectDetails.open(modalData, origin, { onTag, toolbarTitle: projectDetails?.tileTitle });
       return;
     }
     this.projectDetails.close(true);
@@ -76,9 +76,9 @@ export class ModalManager {
     this.dialog.focus();
   }
 
-  openPage(data, { origin, onDismiss } = {}) {
+  openPage(data, { origin, onTag, onDismiss } = {}) {
     this.closeModal();
-    this.projectDetails.open(data, origin, { onDismiss, routeManaged: true });
+    this.projectDetails.open(data, origin, { onTag, onDismiss, routeManaged: true });
   }
 
   closePage() {

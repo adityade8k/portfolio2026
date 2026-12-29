@@ -3,8 +3,8 @@ import { HEIGHT_RANGES, TILE_GRID } from './layoutEngine.js';
 
 export const DEFAULT_CAMERA = Object.freeze({
   cameraY: 8.2,
-  polarAngleDegrees: 40,
-  azimuthAngleDegrees: 30,
+  polarAngleDegrees: 45,
+  azimuthAngleDegrees: 25.3,
   zoom: 1.2,
   framingZoom: 1.05,
 });
@@ -30,7 +30,44 @@ export function getTopDownCameraLayout(width, height, bounds, mobile = width <= 
   };
 }
 
-function getProjectedCameraFrame(width, height, boundsList, config, inset) {
+export function getSiteMapCameraLayout(width, height, bounds, clearance = 0) {
+  const polarAngle = Math.acos(1 / Math.sqrt(3));
+  const config = {
+    ...DEFAULT_CAMERA,
+    polarAngleDegrees: THREE.MathUtils.radToDeg(polarAngle),
+    azimuthAngleDegrees: 45,
+    framingZoom: 1,
+  };
+  const gutter = width < 600 ? 16 : 36;
+  const { viewSize } = getProjectedCameraFrame(width, height, [bounds], config,
+    Math.min(gutter, width * 0.22), Math.min(Math.max(gutter, clearance), height * 0.22));
+  const target = new THREE.Vector3(
+    (bounds.minX + bounds.maxX) / 2,
+    bounds.height / 2,
+    (bounds.minZ + bounds.maxZ) / 2,
+  );
+
+  // The lowest screen edge is closest to the camera on the ground plane.
+  // Leave room on both sides of the target for the entire field at minimum zoom.
+  const minZoom = 0.8;
+  const groundDepth = viewSize / (2 * minZoom) * Math.tan(polarAngle) + target.y / Math.cos(polarAngle);
+  const boardDepth = Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, bounds.height) / 2;
+  const halfDepth = Math.max(boardDepth, groundDepth);
+  const depthMargin = 24;
+  const cameraY = Math.max(config.cameraY, (halfDepth + depthMargin) * Math.cos(polarAngle) / 3);
+  const offset = getSceneCameraOffset({ ...config, cameraY });
+  return {
+    ...config,
+    cameraY,
+    viewSize,
+    minZoom,
+    far: Math.max(500, offset.length() + halfDepth + depthMargin),
+    target,
+    position: target.clone().add(offset),
+  };
+}
+
+function getProjectedCameraFrame(width, height, boundsList, config, inset, verticalInset = inset) {
   const outward = getSceneCameraOffset(config).normalize();
   const right = new THREE.Vector3(outward.z, 0, -outward.x).normalize();
   const up = new THREE.Vector3().crossVectors(outward, right);
@@ -47,7 +84,7 @@ function getProjectedCameraFrame(width, height, boundsList, config, inset) {
   // Establish the edge fit, then apply the requested 5% closer framing.
   // On short screens, the base fit includes the controls too.
   const safeWidth = Math.max(1, width - inset * 2);
-  const safeHeight = Math.max(1, height - inset * 2);
+  const safeHeight = Math.max(1, height - verticalInset * 2);
   return {
     viewSize: Math.max(size.x * height / safeWidth, size.y * height / safeHeight) * config.zoom / (config.framingZoom ?? 1),
     targetOffset: right.multiplyScalar(center.x).addScaledVector(up, center.y),

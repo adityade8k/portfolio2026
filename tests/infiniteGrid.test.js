@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createGridBlocks, InfiniteGrid } from '../src/core/infiniteGrid.js';
+import { createGridBlocks, getBlockFootprints, getLayoutFootprints, InfiniteGrid } from '../src/core/infiniteGrid.js';
 
 test('grid cells keep their positions and heights when the viewport moves away and returns', () => {
   const small = createGridBlocks({ minX: -3, maxX: 2, minZ: -2, maxZ: 3 });
@@ -19,6 +19,25 @@ test('every grid patch is tiled completely, apart from the intentional narrow ga
       assert.ok(Math.abs(area - 4.8) < 0.000001);
     }
   }
+});
+
+test('a board reserves the same grid area before and after its blocks mount', () => {
+  const group = new THREE.Group();
+  group.position.set(32, -0.72, -46);
+  const layout = [
+    { worldX: -2, worldZ: 0, worldW: 3, worldD: 4 },
+    { worldX: 2, worldZ: 0, worldW: 3, worldD: 4 },
+    { worldX: 0, worldZ: 4, worldW: 2, worldD: 2, gapX: 0.12, outsideProject: true },
+    { worldX: -1, worldZ: 6, worldW: 1, worldD: 1, outsideProject: true, subtype: 'pageIndicator' },
+    { worldX: 1, worldZ: 6, worldW: 1, worldD: 1, outsideProject: true, subtype: 'pageIndicator' },
+  ];
+  for (const blockData of layout) {
+    const block = new THREE.Group();
+    block.position.set(blockData.worldX, 0, blockData.worldZ);
+    block.userData = { blockData, mesh: new THREE.Mesh() };
+    group.add(block);
+  }
+  assert.deepEqual(getLayoutFootprints(layout, group.position), getBlockFootprints([group]));
 });
 
 test('the grid covers every viewport corner across phone, desktop, and the full gallery journey', () => {
@@ -43,6 +62,51 @@ test('the grid covers every viewport corner across phone, desktop, and the full 
       }
       assert.ok(grid.blocks.count > 0);
       assert.equal(grid.edges.geometry.instanceCount, grid.blocks.count);
+    }
+  }
+});
+
+test('the zoomed-out grid covers the full viewport within its instance budget and leaves every board clear', () => {
+  const grid = new InfiniteGrid();
+  const capacity = grid.blocks.instanceMatrix.count;
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const point = new THREE.Vector3();
+  const boards = [];
+  for (let row = -3; row <= 3; row++) {
+    for (let column = -3; column <= 3; column++) {
+      const x = column * 22;
+      const z = row * 19;
+      boards.push({ minX: x - 7.2, maxX: x + 7.2, minZ: z - 6.6, maxZ: z + 6.6 });
+    }
+  }
+  grid.setExclusions(boards);
+
+  for (const aspect of [320 / 844, 1440 / 900, 3440 / 1440]) {
+    const height = Math.max(145, 160 / aspect);
+    const width = height * aspect;
+    const camera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 500);
+    camera.position.set(4, 190, 16);
+    camera.lookAt(0, 0, 0);
+    grid.update(camera);
+
+    const bounds = JSON.parse(grid.lastBounds);
+    assert.ok(bounds.patchScale > 1);
+    assert.ok(grid.blocks.count > 0 && grid.blocks.count <= capacity);
+    assert.equal(grid.edges.geometry.instanceCount, grid.blocks.count);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      ray.setFromCamera(new THREE.Vector2(x, y), camera);
+      assert.ok(ray.ray.intersectPlane(plane, point));
+      assert.ok(point.x > bounds.minX * 2.4 * bounds.patchScale);
+      assert.ok(point.x < (bounds.maxX + 1) * 2.4 * bounds.patchScale);
+      assert.ok(point.z > bounds.minZ * 2 * bounds.patchScale);
+      assert.ok(point.z < (bounds.maxZ + 1) * 2 * bounds.patchScale);
+    }
+    for (const block of grid.renderedBlocks) {
+      const overlap = boards.some((board) => block.x - block.width / 2 < board.maxX &&
+        block.x + block.width / 2 > board.minX && block.z - block.depth / 2 < board.maxZ &&
+        block.z + block.depth / 2 > board.minZ);
+      assert.equal(overlap, false);
     }
   }
 });

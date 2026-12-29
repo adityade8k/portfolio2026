@@ -33,7 +33,9 @@ export function createTagsPage(pagesData, { backTarget = 'home' } = {}) {
       for (const value of metadata.years ?? []) add(value, 'year');
     }
   }
+  const assigned = new Set(catalog.keys());
   for (const value of pagesData.unassignedTags ?? []) add(value, 'topic');
+  for (const value of pagesData.unassignedYears ?? []) add(value, 'year');
 
   const tags = [...catalog.values()].sort((a, b) => {
     const kindDifference = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
@@ -41,7 +43,8 @@ export function createTagsPage(pagesData, { backTarget = 'home' } = {}) {
     if (a.kind === 'year') return b.label.localeCompare(a.label, 'en', { numeric: true });
     return a.label.localeCompare(b.label, 'en', { sensitivity: 'base' });
   });
-  return { id: 'tags', template: 'tagDirectory', tags, backTarget };
+  const emptyTagIds = tags.map(tag => tag.id).filter(id => !assigned.has(id));
+  return { id: 'tags', template: 'tagDirectory', tags, emptyTagIds, backTarget };
 }
 
 function sizeTag(tag, grid) {

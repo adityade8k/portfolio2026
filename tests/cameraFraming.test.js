@@ -8,6 +8,7 @@ import {
   getViewportCameraFrame,
   getResizedViewSize,
   getSceneCameraOffset,
+  getSiteMapCameraLayout,
 } from '../src/core/cameraFraming.js';
 import { generateLayout } from '../src/core/layoutEngine.js';
 import { InfiniteGrid } from '../src/core/infiniteGrid.js';
@@ -36,10 +37,10 @@ function createCamera(width, height, origin, config = DEFAULT_CAMERA) {
   return camera;
 }
 
-test('the default camera uses the requested 40° polar and 30° azimuth angles', () => {
+test('the default camera matches the catalogue reference angle', () => {
   const spherical = new THREE.Spherical().setFromVector3(getSceneCameraOffset(DEFAULT_CAMERA));
-  assert.ok(Math.abs(THREE.MathUtils.radToDeg(spherical.phi) - 40) < 1e-10);
-  assert.ok(Math.abs(THREE.MathUtils.radToDeg(spherical.theta) - 30) < 1e-10);
+  assert.ok(Math.abs(THREE.MathUtils.radToDeg(spherical.phi) - 45) < 1e-10);
+  assert.ok(Math.abs(THREE.MathUtils.radToDeg(spherical.theta) - 25.3) < 1e-10);
 });
 
 test('portrait framing is exactly 5% closer than the previous edge fit', () => {
@@ -102,6 +103,56 @@ test('resizing in either direction restores the original framing and preserves r
       assert.ok(Math.abs(viewSize / nextSize - readingScale) < 1e-10);
     }
     assert.ok(Math.abs(viewSize - initialSize * readingScale) < 1e-10);
+  }
+});
+
+const siteBounds = { minX: -119, maxX: 111, minZ: -109, maxZ: 133, height: 2.4 };
+
+function createSiteMapCamera(width, height, layout, zoom = layout.zoom, pan = new THREE.Vector3()) {
+  const halfHeight = layout.viewSize / 2;
+  const halfWidth = halfHeight * width / height;
+  const camera = new THREE.OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, 0.1, layout.far);
+  camera.zoom = zoom;
+  camera.position.copy(layout.position).add(pan);
+  camera.lookAt(layout.target.clone().add(pan));
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+test('Free View fits the full site and its gutters at a fixed isometric angle', () => {
+  const clearance = 68;
+  for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [2560, 720]]) {
+    const layout = getSiteMapCameraLayout(width, height, siteBounds, clearance);
+    const camera = createSiteMapCamera(width, height, layout);
+    const outward = layout.position.clone().sub(layout.target).normalize();
+    for (const component of outward) assert.ok(Math.abs(component - 1 / Math.sqrt(3)) < 1e-8);
+
+    for (const x of [siteBounds.minX, siteBounds.maxX]) for (const z of [siteBounds.minZ, siteBounds.maxZ]) for (const y of [0, siteBounds.height]) {
+      const point = new THREE.Vector3(x, y, z).project(camera);
+      assert.ok((1 - Math.abs(point.x)) * width / 2 >= (width < 600 ? 16 : 36) - 0.001);
+      assert.ok((1 - Math.abs(point.y)) * height / 2 >= clearance - 0.001);
+      assert.ok(Math.abs(point.z) < 1);
+    }
+  }
+});
+
+test('Free View keeps the background within the clipping planes when panned and zoomed out', () => {
+  const raycaster = new THREE.Raycaster();
+  const point = new THREE.Vector3();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+  for (const [width, height] of [[320, 956], [844, 390], [3440, 720]]) {
+    const layout = getSiteMapCameraLayout(width, height, siteBounds);
+    assert.ok(layout.minZoom < layout.zoom);
+    const camera = createSiteMapCamera(width, height, layout, layout.minZoom, new THREE.Vector3(195, 0, -180));
+    for (const elevation of [0, 0.85, siteBounds.height]) {
+      plane.constant = -elevation;
+      for (const x of [-1, 1]) for (const y of [-1, 1]) {
+        raycaster.setFromCamera(new THREE.Vector2(x, y), camera);
+        assert.ok(raycaster.ray.intersectPlane(plane, point), `${width}×${height}: corner behind camera`);
+        assert.ok(Math.abs(point.project(camera).z) < 1, `${width}×${height}: corner clipped`);
+      }
+    }
   }
 });
 

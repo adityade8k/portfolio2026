@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createBlock } from '../src/core/blockFactory.js';
+import { catalogueBoard, catalogueCapacity, projectBoard } from '../src/core/board.js';
 import { generateLayout } from '../src/core/layoutEngine.js';
 import { getProjectNavigation } from '../src/core/projectNavigation.js';
 
@@ -75,6 +76,35 @@ test('a cropped thumbnail cannot change the uncropped hero texture, and image te
   assert.equal(released, true);
 });
 
+test('the MakerSpace screenshot fills both hero tiles and keeps the booking panel in view', async () => {
+  const project = pages.find(p => p.id === 'makerSpaceWebsiteRevamp');
+  const projectNavigation = getProjectNavigation(pages, project.id);
+  const { image, presentation } = project.projectDetails;
+  const [width, height] = presentation.imageSize;
+  const loader = { load: (_, loaded) => loaded(new THREE.Texture({ width, height })) };
+  const projects = pages.find(p => p.id === 'projects');
+  for (const portrait of [false, true]) {
+    const blocks = projectBoard({ ...project, projectNavigation }, portrait);
+    const hero = blocks.find(b => b.subtype === 'image');
+    assert.equal(hero.content.src, image);
+    const plane = createBlock(hero, loader).userData.mesh.children.find(child => child.isMesh);
+    await new Promise(setImmediate);
+    assert.equal(plane.geometry.parameters.width * plane.scale.x, hero.worldW);
+    assert.equal(plane.geometry.parameters.height * plane.scale.y, hero.worldD);
+    const map = plane.material.map;
+    // The site centres its content in a 1200px column, with 16px below the cards.
+    assert.ok(width * map.repeat.x >= 1200);
+    assert.ok(height * map.repeat.y >= height - 32);
+    assert.ok(Math.abs(width * map.repeat.x / (height * map.repeat.y) - hero.worldW / hero.worldD) < 1e-8);
+    const catalogue = catalogueBoard(projects, portrait, pages, {
+      pageIndex: Math.floor(projectNavigation.index / catalogueCapacity(portrait, false)),
+    });
+    const thumbnail = catalogue.find(b => b.action?.target === project.id);
+    assert.equal(thumbnail.content.src, image);
+    assert.equal(thumbnail.content.fit, 'contain');
+  }
+});
+
 
 test('every active overview preserves image proportions, exposes metadata tags, and has no block collisions', () => {
   const active = pages.filter((candidate) => getProjectNavigation(pages, candidate.id));
@@ -82,13 +112,22 @@ test('every active overview preserves image proportions, exposes metadata tags, 
     for (let attempt = 0; attempt < 10; attempt++) {
       const blocks = generateLayout({ ...project, projectNavigation: getProjectNavigation(pages, project.id) }, { fillerRings: 0 });
       const hero = blocks.find((b) => b.id === `${project.id}-hero`);
-      const [width, height] = project.projectDetails.presentation.imageSize;
-      assert.ok(Math.abs(hero.worldW / hero.worldD - width / height) < 1e-8, project.id);
-      assert.equal(hero.content.fit, 'contain');
-      assert.equal(blocks.filter((b) => b.id.endsWith('-text-wide')).length, 1);
+      const blank = project.projectDetails.placeholder && !project.projectDetails.modal;
+      if (blank) {
+        assert.equal(hero, undefined);
+        assert.ok(!blocks.some(b => b.type === 'moreInfo'));
+        if (project.projectDetails.presentation?.layout === 'fillers') {
+          assert.ok(blocks.every(b => b.outsideProject || b.type === 'filler' || b.metadataKind), project.id);
+        }
+      } else {
+        const [width, height] = project.projectDetails.presentation.imageSize;
+        assert.ok(Math.abs(hero.worldW / hero.worldD - width / height) < 1e-8, project.id);
+        assert.equal(hero.content.fit, 'contain');
+      }
+      assert.equal(blocks.filter((b) => b.id.endsWith('-text-wide')).length, blank ? 0 : 1);
       assert.ok(!blocks.some((b) => b.id.endsWith('-text-tall') || b.id.endsWith('-tags-label')));
-      const metadata = project.projectDetails.metadata;
-      assert.deepEqual(blocks.filter((b) => b.metadataKind).map((b) => b.action.tag), [...metadata.years, ...metadata.organizations], project.id);
+      const { years = [], organizations = [] } = project.projectDetails.metadata ?? {};
+      assert.deepEqual(blocks.filter((b) => b.metadataKind).map((b) => b.action.tag), [...years, ...organizations], project.id);
       const cells = new Set();
       for (const block of blocks.filter((b) => !b.outsideProject && b.subtype !== 'heroSurround')) {
         for (let y = block.gridY * 2; y < (block.gridY + block.gridH) * 2; y++) {
@@ -113,7 +152,7 @@ test('every active overview preserves image proportions, exposes metadata tags, 
 
 
 test('unused hero space is tiled with visible cubes, not an empty reserved strip', () => {
-  for (const project of pages.filter((candidate) => getProjectNavigation(pages, candidate.id))) {
+  for (const project of pages.filter((candidate) => candidate.projectDetails?.image && getProjectNavigation(pages, candidate.id))) {
     const blocks = generateLayout({ ...project, projectNavigation: getProjectNavigation(pages, project.id) }, { fillerRings: 0 });
     const hero = blocks.find((b) => b.id === `${project.id}-hero`);
     const surrounds = blocks.filter((b) => b.subtype === 'heroSurround');

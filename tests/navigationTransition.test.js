@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { getBlockFootprints } from '../src/core/infiniteGrid.js';
+import { getBlockFootprints, gridRestHeight, InfiniteGrid } from '../src/core/infiniteGrid.js';
 import { TransitionManager } from '../src/core/transitionManager.js';
 
 function block(blockData) {
@@ -28,6 +28,38 @@ function projectTile(x = 0) {
   );
   return tile;
 }
+
+test('reduced motion swaps tiles and their grid reservations without an intermediate frame', async () => {
+  const manager = new TransitionManager({ timeScale: 0 });
+  const grid = new InfiniteGrid();
+  const tile = projectTile();
+  manager.setProjectTileActive(tile, false);
+  await manager.transitionProjectTile({
+    newTile: tile,
+    moveCamera: () => {},
+    clearGrid: () => grid.animateExclusions(getBlockFootprints([tile]), { duration: 0 }),
+  });
+  assert.equal(grid.gridTransitions.length, 0);
+  assert.equal(grid.exclusions.length, 1);
+  assert.equal(tile.visible, true);
+  for (const block of tile.children) assert.equal(block.userData.mesh.scale.y, 1);
+  await manager.animateGroup(tile, 'exit');
+  for (const block of tile.children) assert.equal(block.userData.mesh.scale.y, 0.001);
+});
+
+test('a gallery tile is prepared only once, on its first visit', () => {
+  const manager = new TransitionManager();
+  const tile = new THREE.Group();
+  tile.userData.prepare = () => tile.add(block({ subtype: 'image' }));
+  manager.setProjectTileActive(tile, false);
+  assert.equal(tile.children.length, 0);
+  manager.setProjectTileActive(tile, true, 0);
+  assert.equal(tile.children[0].userData.mesh.scale.y, 0.001);
+  manager.setProjectTileActive(tile, false);
+  manager.setProjectTileActive(tile, true);
+  assert.equal(tile.children.length, 1);
+  assert.equal(tile.children[0].userData.mesh.scale.y, 1);
+});
 
 test('camera arrives at grid, then grid lowers, then the destination rises while the old tile stays up', async () => {
   const manager = new TransitionManager();
@@ -362,6 +394,38 @@ test('list replacements also remove old blocks before the replacement rises', as
   await manager.replaceChildren({ parent, oldChildren: [oldBlock], newChildren: [newBlock] });
   assert.deepEqual(steps, ['exit', 'enter']);
   assert.equal(newBlock.parent, parent);
+});
+
+test('catalogue rows swap at filler height with both bases on the floor', async () => {
+  const manager = new TransitionManager();
+  const parent = new THREE.Group();
+  const oldBlock = block({ face: 'work' });
+  const newBlock = block({ face: 'work' });
+  parent.add(oldBlock);
+  const animateObjects = manager.animateObjects.bind(manager);
+  const assertAtFillerHeight = (tile) => {
+    const { mesh } = tile.userData;
+    const height = mesh.userData.originalHeight * mesh.scale.y;
+    assert.equal(height, gridRestHeight);
+    assert.ok(Math.abs(mesh.position.y - height / 2) < 1e-8);
+  };
+  manager.animateObjects = async (objects, direction, options) => {
+    if (direction === 'exit') {
+      assert.deepEqual(parent.children, [oldBlock]);
+      await animateObjects(objects, direction, options);
+      assertAtFillerHeight(oldBlock);
+    } else {
+      assert.deepEqual(parent.children, [newBlock]);
+      assertAtFillerHeight(newBlock);
+      await animateObjects(objects, direction, options);
+    }
+  };
+  await manager.replaceChildren({
+    parent, oldChildren: [oldBlock], newChildren: [newBlock],
+    camera: new THREE.OrthographicCamera(), reduceMotion: true,
+  });
+  assert.equal(newBlock.userData.mesh.scale.y, 1);
+  assert.equal(newBlock.userData.mesh.position.y, 1);
 });
 
 test('page swaps run 50% faster without changing project travel arrival timing', async () => {

@@ -78,7 +78,7 @@ export function generateLayout(page, options = {}) {
     }
   }
 
-  blocks.push(...createFillerBlocks(occupancy, grid, palette, page));
+  blocks.push(...createFillerBlocks(occupancy, grid, palette));
   blocks.push(...createOuterFillerBlocks(grid, palette, fillerRings));
 
   return blocks.map((block) => addWorldRect(block, grid));
@@ -132,7 +132,7 @@ function generateProjectDetailLayout(page, grid, palette) {
   const occupancy = createOccupancy(grid.cols, unitRows);
   const blocks = [];
   const details = page.projectDetails ?? {};
-  const overview = details.presentation?.layout === 'overview';
+  const overview = details.placeholder || details.presentation?.layout === 'overview';
   const [imageWidth = 1320, imageHeight = 740] = details.presentation?.imageSize ?? [];
   const imageAspect = imageWidth / imageHeight;
   // Square and portrait work uses the lower six rows, with controls beside it.
@@ -164,7 +164,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     action: { type: 'back', target: page.projectNavigation?.backTarget },
   });
 
-  addBlock({
+  if (details.presentation?.layout !== 'fillers') addBlock({
     id: `${page.id}-title`,
     type: 'content',
     subtype: 'header',
@@ -195,7 +195,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     addProjectTagColumn({ page, details, blocks, occupancy, palette, addBlock });
   }
 
-  addBlock({
+  if (details.image) addBlock({
     id: `${page.id}-hero`,
     type: 'content',
     subtype: 'image',
@@ -208,7 +208,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     // allowance retains the existing cricket hero and its narrow normal seams.
     imageMaxDepth: overview ? (tallHero ? 6 - grid.gap : 4) : undefined,
     content: {
-      src: details.image ?? '/images/project-placeholder.jpg',
+      src: details.image,
       alt: details.imageAlt ?? `${details.title ?? page.id} hero image`,
       ...(overview ? { fit: 'contain', imageScale: 0.96 } : {}),
     },
@@ -244,7 +244,7 @@ function generateProjectDetailLayout(page, grid, palette) {
     });
   }
 
-  addBlock({
+  if (details.modal || textBlocks.length) addBlock({
     id: `${page.id}-more`,
     type: 'moreInfo',
     subtype: 'text',
@@ -569,7 +569,7 @@ function placeAuthoredBlock(block, occupancy, grid, palette) {
           gridY: position.y,
           gridW,
           gridH,
-          height: getBlockHeight(block.type),
+          height: block.height ?? getBlockHeight(block.type),
           color: getAuthoredColor(block, palette),
         };
       }
@@ -587,7 +587,7 @@ function isBackBlock(block) {
   return block.action?.type === 'back' || block.content?.label === 'BACK' || block.id?.endsWith('-back');
 }
 
-function createFillerBlocks(occupancy, grid, palette, page) {
+function createFillerBlocks(occupancy, grid, palette) {
   const fillers = [];
   let fillerIndex = 0;
 
@@ -618,20 +618,12 @@ function createFillerBlocks(occupancy, grid, palette, page) {
         modal: null,
       };
 
-      if (isProjectsCarouselFiller(page, filler)) {
-        filler.carouselDynamic = true;
-      }
-
       fillers.push(filler);
       fillerIndex += 1;
     }
   }
 
   return fillers;
-}
-
-function isProjectsCarouselFiller(page, filler) {
-  return (page.id === 'projects' || page.template === 'projectList') && filler.gridY >= 2 && filler.gridY <= 7;
 }
 
 function createOuterFillerBlocks(grid, palette, ringCount) {
@@ -762,186 +754,6 @@ function getPreferredPositions(placement, grid, w, h) {
       [maxX, 1],
       [Math.max(0, maxX - 1), 0],
       [maxX, 2],
-    ],
-    projectCounter: [
-      [maxX, 2],
-      [maxX, 1],
-      [Math.max(0, maxX - 1), 2],
-    ],
-    projectRow1Title: [
-      [0, 3],
-      [1, 3],
-      [0, 2],
-    ],
-    projectRow1TitleRight: [
-      [1, 3],
-      [2, 3],
-      [1, 2],
-    ],
-    projectRow1TitleFarRight: [
-      [2, 3],
-      [1, 3],
-      [2, 2],
-    ],
-    projectRow1ThumbLeft: [
-      [0, 3],
-      [0, 2],
-      [1, 3],
-    ],
-    projectRow1ThumbLeftInset: [
-      [1, 3],
-      [1, 2],
-      [0, 3],
-    ],
-    projectRow1Thumb: [
-      [4, 3],
-      [5, 3],
-      [4, 2],
-    ],
-    projectRow1ThumbFarRight: [
-      [5, 3],
-      [5, 2],
-      [4, 3],
-    ],
-    projectRow2Title: [
-      [0, 4],
-      [1, 4],
-      [0, 5],
-    ],
-    projectRow2TitleRight: [
-      [1, 4],
-      [2, 4],
-      [1, 5],
-    ],
-    projectRow2TitleFarRight: [
-      [2, 4],
-      [1, 4],
-      [2, 5],
-    ],
-    projectRow2ThumbLeft: [
-      [0, 4],
-      [0, 5],
-      [1, 4],
-    ],
-    projectRow2ThumbLeftInset: [
-      [1, 4],
-      [1, 5],
-      [0, 4],
-    ],
-    projectRow2Thumb: [
-      [4, 4],
-      [5, 4],
-      [4, 5],
-    ],
-    projectRow2ThumbFarRight: [
-      [5, 4],
-      [5, 5],
-      [4, 4],
-    ],
-    projectRow3Title: [
-      [0, 5],
-      [1, 5],
-      [0, 6],
-    ],
-    projectRow3TitleRight: [
-      [1, 5],
-      [2, 5],
-      [1, 6],
-    ],
-    projectRow3TitleFarRight: [
-      [2, 5],
-      [1, 5],
-      [2, 6],
-    ],
-    projectRow3ThumbLeft: [
-      [0, 5],
-      [0, 6],
-      [1, 5],
-    ],
-    projectRow3ThumbLeftInset: [
-      [1, 5],
-      [1, 6],
-      [0, 5],
-    ],
-    projectRow3Thumb: [
-      [4, 5],
-      [5, 5],
-      [4, 6],
-    ],
-    projectRow3ThumbFarRight: [
-      [5, 5],
-      [5, 6],
-      [4, 5],
-    ],
-    projectRow4Title: [
-      [0, 6],
-      [1, 6],
-      [0, 7],
-    ],
-    projectRow4TitleRight: [
-      [1, 6],
-      [2, 6],
-      [1, 7],
-    ],
-    projectRow4TitleFarRight: [
-      [2, 6],
-      [1, 6],
-      [2, 7],
-    ],
-    projectRow4ThumbLeft: [
-      [0, 6],
-      [0, 7],
-      [1, 6],
-    ],
-    projectRow4ThumbLeftInset: [
-      [1, 6],
-      [1, 7],
-      [0, 6],
-    ],
-    projectRow4Thumb: [
-      [4, 6],
-      [5, 6],
-      [4, 7],
-    ],
-    projectRow4ThumbFarRight: [
-      [5, 6],
-      [5, 7],
-      [4, 6],
-    ],
-    projectRow5Title: [
-      [0, 7],
-      [1, 7],
-      [0, 6],
-    ],
-    projectRow5TitleRight: [
-      [1, 7],
-      [2, 7],
-      [1, 6],
-    ],
-    projectRow5TitleFarRight: [
-      [2, 7],
-      [1, 7],
-      [2, 6],
-    ],
-    projectRow5ThumbLeft: [
-      [0, 7],
-      [0, 6],
-      [1, 7],
-    ],
-    projectRow5ThumbLeftInset: [
-      [1, 7],
-      [1, 6],
-      [0, 7],
-    ],
-    projectRow5Thumb: [
-      [4, 7],
-      [5, 7],
-      [4, 6],
-    ],
-    projectRow5ThumbFarRight: [
-      [5, 7],
-      [5, 6],
-      [4, 7],
     ],
     projectPrev: [
       [Math.max(0, centerX - 1), Math.max(0, maxY - 1)],

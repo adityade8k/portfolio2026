@@ -3,10 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aditya De Portfolio Prototype</title>
+    <title>Aditya De — Creative Technologist &amp; Design Educator</title>
+    <link rel="icon" href="/icons/ad.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/UniversBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/UniversRegular.ttf" as="font" type="font/ttf" crossorigin />
+    <meta name="description" content="Aditya De’s projects, teaching, research and experiments in creative technology, design and browser-based 3D." />
   </head>
   <body>
-    <canvas id="scene"></canvas>
+    <div id="portfolio">
+      <canvas id="scene" tabindex="-1" aria-label="Interactive portfolio grid. Drag to rotate. In the catalog, use the arrow keys to select a tile and Enter to open it."></canvas>
+    </div>
     <div class="modal-overlay" data-modal-overlay hidden>
       <section
         class="modal-dialog"
@@ -23,6 +29,6 @@
         <div class="modal-body" data-modal-body></div>
       </section>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/start.js"></script>
   </body>
 </html>

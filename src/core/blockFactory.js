@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { Text } from 'troika-three-text';
 import { isDarkColor } from './utils.js';
+import { createPrint } from './printing.js';
 
 const textureCache = new Map();
 const svgDataUrlCache = new Map();
@@ -17,10 +18,8 @@ export function createBlock(blockData, textureLoader) {
   group.userData.blockData = blockData;
 
   const geometry = new THREE.BoxGeometry(blockData.worldW, blockData.height, blockData.worldD);
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshLambertMaterial({
     color: blockData.color,
-    roughness: 0.64,
-    metalness: 0.02,
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
@@ -46,6 +45,20 @@ export function createBlock(blockData, textureLoader) {
   const topContent = createTopContent(blockData, textureLoader);
   if (topContent) {
     mesh.add(topContent);
+    if (blockData.face) mesh.userData.print = topContent;
+  }
+  const art = blockData.face === 'highlight'
+    ? [blockData.worldW - 0.14, blockData.worldD - blockData.content.captionHeight - 0.07]
+    : blockData.content?.art;
+  if (art) {
+    const [width, depth] = art;
+    const photo = createImagePlane({
+      ...blockData, worldW: width, worldD: depth,
+    }, textureLoader, { scale: 1, fit: blockData.content.fit });
+    const margin = blockData.face === 'highlight' ? 0.07 : 0.06;
+    photo.position.x = margin + (width - blockData.worldW) / 2;
+    photo.position.z = margin + (depth - blockData.worldD) / 2;
+    mesh.add(photo);
   }
 
   group.position.set(blockData.worldX, 0, blockData.worldZ);
@@ -56,6 +69,7 @@ export function createBlock(blockData, textureLoader) {
 }
 
 function createTopContent(blockData, textureLoader) {
+  if (blockData.face) return createPrint(blockData);
   if (blockData.type === 'filler') {
     return null;
   }
