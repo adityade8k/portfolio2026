@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11 — Thoda Aur Bhuno | Multisensory VR</title><meta name="description" content="How do you know when a masala has cooked long enough? I built a virtual kitchen, brought real smell samples to the playtest, and finished with a dish people could taste.">
+<style>@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap");
+
+:root {
+  --ink: #1c1d1a;
+  --paper: #f1efe7;
+  --acid: #dfff00;
+  --line: rgba(28, 29, 26, 0.25);
+  --muted: #64655f;
+  --sans: "Manrope", Arial, sans-serif;
+  --mono: "DM Mono", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(rgba(28, 29, 26, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 29, 26, 0.035) 1px, transparent 1px),
+    var(--paper);
+  background-size: 36px 36px;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+.post-detail__date,
+.post-detail__label {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.post-detail__header {
+  padding: clamp(72px, 10vw, 128px) clamp(22px, 7vw, 88px) clamp(32px, 6vw, 72px);
+}
+
+.post-detail__date,
+.post-detail__label {
+  margin: 0 0 18px;
+  font-size: 0.7rem;
+}
+
+.post-detail__title {
+  max-width: 850px;
+  margin: 0;
+  font-size: clamp(2.8rem, 7.5vw, 7rem);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.065em;
+}
+
+.post-content {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: clamp(54px, 8vw, 110px) clamp(22px, 6vw, 76px) clamp(80px, 12vw, 150px);
+}
+
+.post-content p {
+  margin: 0 0 1.6em;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.post-content figure {
+  margin: clamp(44px, 8vw, 80px) 0;
+}
+
+.post-content figure img,
+.post-content video {
+  width: 100%;
+  background: #151614;
+  border: 1px solid var(--ink);
+}
+
+.post-content figcaption {
+  margin-top: 9px;
+  color: var(--muted);
+  font: 0.68rem/1.5 var(--mono);
+}
+
+.post-detail__cover-figure {
+  margin: 0;
+}
+
+.post-detail__cover-figure figcaption {
+  margin: 12px clamp(22px, 7vw, 88px) 0;
+  color: var(--muted);
+  font: 0.68rem/1.5 var(--mono);
+}
+
+.media-expand {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #151614;
+  cursor: zoom-in;
+}
+
+.media-expand img {
+  width: 100%;
+  height: auto;
+}
+
+.media-expand__hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--ink);
+  background: var(--acid);
+  color: var(--ink);
+  font: 0.6rem/1 var(--mono);
+  text-transform: uppercase;
+}
+
+.post-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 18px;
+  align-items: start;
+  margin: clamp(44px, 8vw, 80px) 0;
+}
+
+.post-gallery figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.post-gallery figure:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.media-expand:focus-visible,
+.image-viewer a:focus-visible,
+.image-viewer button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.image-viewer {
+  width: min(1500px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.image-viewer::backdrop {
+  background: rgba(16, 17, 15, 0.92);
+}
+
+.image-viewer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  font: 0.65rem/1.5 var(--mono);
+  text-transform: uppercase;
+}
+
+.image-viewer__toolbar a {
+  margin-left: auto;
+}
+
+.image-viewer__toolbar button {
+  padding: 12px;
+  border: 1px solid var(--ink);
+  background: var(--acid);
+  font: inherit;
+  cursor: pointer;
+}
+
+.image-viewer figure {
+  margin: 0;
+}
+
+.image-viewer img {
+  width: auto;
+  height: auto;
+  max-height: 75vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.image-viewer figcaption {
+  margin-top: 16px;
+  color: var(--muted);
+  font: 0.72rem/1.5 var(--mono);
+}
+
+@media (max-width: 600px) {
+  .post-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .image-viewer {
+    width: calc(100% - 14px);
+    max-height: calc(100% - 14px);
+  }
+
+  .image-viewer__toolbar > span {
+    flex-basis: 100%;
+  }
+
+  .image-viewer__toolbar a {
+    margin-left: 0;
+  }
+
+  .image-viewer__toolbar button {
+    margin-left: auto;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.review {max-width:1080px;margin:auto;background:var(--paper);border-inline:1px solid var(--line)}
+.review .post-detail__header {padding:clamp(32px,6vw,72px) clamp(20px,6vw,72px) clamp(28px,5vw,54px)}
+.review h1 {text-transform:none;max-width:100%;margin-top:18px}
+.review .post-content {width:min(100%,960px);padding:clamp(32px,5vw,70px) clamp(20px,5vw,58px)}
+.review .post-content p {max-width:68ch;margin-inline:auto}
+.review .post-content h2 {margin:2.2em 0 .85em;padding-top:.65em;border-top:1px solid var(--line);font:500 clamp(1.75rem,4vw,2.65rem)/1.07 var(--sans);letter-spacing:-.045em}
+.review .post-detail__cover-figure img {display:block;width:100%;height:auto}
+.review .post-gallery {margin-block:clamp(28px,5vw,48px)}
+.review figcaption {text-transform:none}
+body:has(dialog[open]) {overflow:hidden}
+</style></head>
+<body>
+<!-- Week 11 from Aditya De’s Multisensory VR blog. The project summary shares these images. -->
+<main class="review">
+<article>
+<header class="post-detail__header">
+<p class="post-detail__label">Multisensory VR · Aditya De</p>
+<time class="post-detail__date" datetime="2026-11-25">November 25, 2026</time>
+<h1 class="post-detail__title">Week 11 — Thoda Aur Bhuno</h1>
+</header>
+<figure class="post-detail__cover-figure">
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Sunlight comes through a barred kitchen window. A kadai sits over a blue flame, with ingredient bowls to the right and a rack of steel plates above.">
+<img src="/images/thoda-aur-bhuno/kitchen-environment.webp" alt="Sunlight comes through a barred kitchen window. A kadai sits over a blue flame, with ingredient bowls to the right and a rack of steel plates above." width="1920" height="1080" loading="eager"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The kitchen I built for Thoda Aur Bhuno, with the kadai on the burner and the ingredients within reach.</figcaption>
+</figure>
+<div class="post-content">
+<p>Thoda aur bhuno means “cook it a little longer.” It’s the instruction I wanted to explain to someone making an Indian gravy for the first time. You’ve added the spices and you’re standing over the pan with a spatula. Do you add water now, or do you keep stirring? For my Week 11 smell experience, I wanted the player to be able to smell what those extra minutes do to the masala.</p>
+<p>I made this one on my own. I built the kitchen, worked on the ingredients, programmed the cooking sequence, and designed the smell cues. I did the Unreal work on my Mac as a first-person desktop prototype. Once the cooking worked, I moved it to the Windows desktop for the VR conversion.</p>
+<h2>From a reference image to a kitchen</h2>
+<p>I generated two views of the kitchen. The first looked straight at the stove. I liked the barred window, the steel plates drying above the counter, and the pressure cooker off to one side. For the next reference I pulled back to show the full height of the cabinets and the door. Those details carried through to the Unreal scene at the top of this post.</p>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A front-facing kitchen reference with a three-burner stove, green tiles, a pressure cooker and a steel dish rack.">
+<img src="/images/thoda-aur-bhuno/reference-stove.webp" alt="A front-facing kitchen reference with a three-burner stove, green tiles, a pressure cooker and a steel dish rack." width="1536" height="1024" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>My first kitchen reference, framed from the cook’s side of the stove.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: An isometric view of the kitchen shows the full counter, green cabinets, sink, window and a door on the right.">
+<img src="/images/thoda-aur-bhuno/reference-kitchen.webp" alt="An isometric view of the kitchen shows the full counter, green cabinets, sink, window and a door on the right." width="1536" height="1024" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The wider reference I used for the kitchen model. It gave me the proportions of the cabinets and the whole stretch of counter.</figcaption>
+</figure>
+</div>
+<p>I used Tripo for the kitchen and ingredient models. I put the kadai, a deep pan with two handles, on the burner and lined up the ingredients in small bowls to its right. On desktop I could click to tip a bowl into the hot oil, then move the mouse to stir with a flat spatula.</p>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Two views of a dark, round-bottomed kadai show its deep sides and two loop handles.">
+<img src="/images/thoda-aur-bhuno/reference-kadai.webp" alt="Two views of a dark, round-bottomed kadai show its deep sides and two loop handles." width="1672" height="941" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The kadai from above and from the side. The side view shows how deep the ingredients could sit.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Top and side views of a long metal spatula with a broad, flat blade.">
+<img src="/images/thoda-aur-bhuno/reference-spatula.webp" alt="Top and side views of a long metal spatula with a broad, flat blade." width="1536" height="1024" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The flat spatula I wanted the player to use to scrape and fold the masala.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A small steel katori shown from above and in profile against a plain background.">
+<img src="/images/thoda-aur-bhuno/reference-katori.webp" alt="A small steel katori shown from above and in profile against a plain background." width="1536" height="1024" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>One katori, the small bowl I repeated across the counter.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A mound of diced pink onion sits beside a smaller mound of pale crushed garlic.">
+<img src="/images/thoda-aur-bhuno/reference-onion-garlic.webp" alt="A mound of diced pink onion sits beside a smaller mound of pale crushed garlic." width="1774" height="887" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The pink onion and pale garlic reference for the two fresh ingredients.</figcaption>
+</figure>
+</div>
+<h2>Getting the onions to cook</h2>
+<p>My first onions looked like pieces of paper floating on oil. I gave them more volume, let some pieces sink, and adjusted how much they shrank so there was still a panful when they browned. I wanted the oil to run back into the path of the spatula at first. By the time the garlic and onions had cooked into a paste, pulling the spatula through it should leave a track.</p>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Overhead Unreal capture of a bowl tipping chopped pink and white onion into the center of the kadai.">
+<img src="/images/thoda-aur-bhuno/unreal-onion-pour.webp" alt="Overhead Unreal capture of a bowl tipping chopped pink and white onion into the center of the kadai." width="1440" height="900" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The first pieces of onion hit the oil in the desktop prototype.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: The Unreal pan holds softened onion, dried red chillies and whole spices. The flat spatula sits at the lower right.">
+<img src="/images/thoda-aur-bhuno/unreal-whole-spices.webp" alt="The Unreal pan holds softened onion, dried red chillies and whole spices. The flat spatula sits at the lower right." width="1440" height="900" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The same pan after the cloves, star anise, cinnamon, bay leaves and dried red chillies have gone in. Garlic comes next.</figcaption>
+</figure>
+</div>
+<h2>What changes if you keep stirring?</h2>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A clove, star anise, cinnamon stick, bay leaf and dried red chilli arranged in a row.">
+<img src="/images/thoda-aur-bhuno/reference-whole-spices.webp" alt="A clove, star anise, cinnamon stick, bay leaf and dried red chilli arranged in a row." width="1774" height="887" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>I needed each whole spice to read by its shape, even when it was partly buried in the onions.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Five bowls of ground spices range in colour from red chilli through yellow turmeric to brown garam masala.">
+<img src="/images/thoda-aur-bhuno/reference-ground-spices.webp" alt="Five bowls of ground spices range in colour from red chilli through yellow turmeric to brown garam masala." width="1752" height="897" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>For the ground spices, the colour of each mound was the clearest cue before it went into the pan.</figcaption>
+</figure>
+</div>
+<p>Once the onion and garlic cooked down, the player added chilli powder, haldi (turmeric), ground coriander, jeera (cumin), garam masala, and finally salt. I kept the powders separate until they were all in the pan. Then the spatula pulled streaks of colour through the base. The streaks blended together, the masala darkened, and the last pour of water loosened it into gravy.</p>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A three-panel reference shows the same pan of masala going from orange to a darker, coarser brown.">
+<img src="/images/thoda-aur-bhuno/masala-roasting-reference.webp" alt="A three-panel reference shows the same pan of masala going from orange to a darker, coarser brown." width="1728" height="576" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>My visual reference for three stages of bhuno, from the first orange paste to the darker roast before adding water.</figcaption>
+</figure>
+<p>I planned the smells in pairs where I could. Freshly cut onion and onion just turning fragrant gave the player two versions of the same ingredient to compare. I did the same with garlic. For the masala itself, I designed three smell cues around how long it had been roasting.</p>
+<h2>The Hyper Lab playtest</h2>
+<p>I set the smell samples out in little cups with handwritten labels beside the VR station. The player sat facing the monitor with the headset on and the controllers in hand. From beside them I could see when they reached an ingredient, find its cup, and lift it under the headset for them to smell.</p>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Two people stand by the VR station with the headset in hand. The monitor shows an overhead view of the kadai and ingredient bowls.">
+<img src="/images/thoda-aur-bhuno/playtest-headset-setup.webp" alt="Two people stand by the VR station with the headset in hand. The monitor shows an overhead view of the kadai and ingredient bowls." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>Getting the headset ready with the Unreal kitchen open on the Windows desktop.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: Rows of small, individually labelled sample cups sit on a table within reach of the VR workstation.">
+<img src="/images/thoda-aur-bhuno/playtest-sample-table.webp" alt="Rows of small, individually labelled sample cups sit on a table within reach of the VR workstation." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>My side of the setup. I kept the lids on so I could open one smell at a time.</figcaption>
+</figure>
+</div>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A seated player wears a VR headset while I hold out a small scent cup. The monitor behind us shows the stove in my virtual kitchen.">
+<img src="/images/thoda-aur-bhuno/playtest-vr-kitchen.webp" alt="A seated player wears a VR headset while I hold out a small scent cup. The monitor behind us shows the stove in my virtual kitchen." width="1920" height="1280" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>I could see the player’s kitchen on the monitor and follow along with the smell samples.</figcaption>
+</figure>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A seated player holds the VR controllers while I bring a sample up from below the headset.">
+<img src="/images/thoda-aur-bhuno/playtest-smell-cup.webp" alt="A seated player holds the VR controllers while I bring a sample up from below the headset." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>Bringing a sample to the player while they still had both hands on the controllers.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A second seated player reaches forward with a controller as I hold an open scent cup near the headset.">
+<img src="/images/thoda-aur-bhuno/playtest-controller-and-cup.webp" alt="A second seated player reaches forward with a controller as I hold an open scent cup near the headset." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>Another player reaching into the virtual kitchen while I held the cup.</figcaption>
+</figure>
+</div>
+<p>The last part happened with the headset off. I had the finished dish and some flatbread at the station. After smelling the ingredients separately and watching them cook together in VR, the player could scoop up the gravy and taste it.</p>
+<div class="post-gallery">
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: A glass plate holds the finished dish in brown gravy with a piece of folded flatbread.">
+<img src="/images/thoda-aur-bhuno/playtest-finished-dish.webp" alt="A glass plate holds the finished dish in brown gravy with a piece of folded flatbread." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>The dish and flatbread at the playtest.</figcaption>
+</figure>
+<figure>
+<button type="button" class="media-expand" aria-haspopup="dialog" aria-label="Enlarge image: With the headset off, a player takes a bite of flatbread and gravy beside the monitor and the smell samples.">
+<img src="/images/thoda-aur-bhuno/playtest-tasting.webp" alt="With the headset off, a player takes a bite of flatbread and gravy beside the monitor and the smell samples." width="1800" height="1200" loading="lazy"><span class="media-expand__hint" aria-hidden="true">Enlarge ↗</span>
+</button>
+<figcaption>Tasting the gravy at the same desk where the player had just cooked it in VR.</figcaption>
+</figure>
+</div>
+</div>
+</article>
+</main>
+<dialog class="image-viewer" id="zoom" aria-labelledby="zoom-title">
+<div class="image-viewer__toolbar">
+<span id="zoom-title">Image detail</span>
+<button type="button">Close ×</button>
+</div>
+<figure>
+<img alt="">
+<figcaption></figcaption>
+</figure>
+</dialog>
+<script>
+const viewer = document.getElementById("zoom");
+const enlarged = viewer.querySelector("img");
+const description = viewer.querySelector("figcaption");
+const closeButton = viewer.querySelector("button");
+let opener;
+document.querySelectorAll(".media-expand").forEach(button => {
+  button.addEventListener("click", () => {
+    opener = button;
+    const original = button.querySelector("img");
+    enlarged.src = original.currentSrc || original.src;
+    enlarged.alt = original.alt;
+    description.textContent = button.closest("figure").querySelector("figcaption").textContent;
+    viewer.showModal();
+    closeButton.focus();
+  });
+});
+closeButton.addEventListener("click", () => viewer.close());
+viewer.addEventListener("click", event => {
+  if (event.target === viewer) viewer.close();
+});
+viewer.addEventListener("close", () => {
+  enlarged.removeAttribute("src");
+  if (opener) opener.focus({preventScroll:true});
+});
+</script></body></html>

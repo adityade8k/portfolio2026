@@ -54,7 +54,7 @@ export function createBlock(blockData, textureLoader) {
     const [width, depth] = art;
     const photo = createImagePlane({
       ...blockData, worldW: width, worldD: depth,
-    }, textureLoader, { scale: 1 });
+    }, textureLoader, { scale: 1, fit: blockData.content.fit });
     const margin = blockData.face === 'highlight' ? 0.07 : 0.06;
     photo.position.x = margin + (width - blockData.worldW) / 2;
     photo.position.z = margin + (depth - blockData.worldD) / 2;

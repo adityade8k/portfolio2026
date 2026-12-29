@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createBlock } from '../src/core/blockFactory.js';
+import { catalogueBoard, catalogueCapacity, projectBoard } from '../src/core/board.js';
 import { generateLayout } from '../src/core/layoutEngine.js';
 import { getProjectNavigation } from '../src/core/projectNavigation.js';
 
@@ -73,6 +74,35 @@ test('a cropped thumbnail cannot change the uncropped hero texture, and image te
   hero.material.dispose();
   thumbnail.material.dispose();
   assert.equal(released, true);
+});
+
+test('the MakerSpace screenshot fills both hero tiles and keeps the booking panel in view', async () => {
+  const project = pages.find(p => p.id === 'makerSpaceWebsiteRevamp');
+  const projectNavigation = getProjectNavigation(pages, project.id);
+  const { image, presentation } = project.projectDetails;
+  const [width, height] = presentation.imageSize;
+  const loader = { load: (_, loaded) => loaded(new THREE.Texture({ width, height })) };
+  const projects = pages.find(p => p.id === 'projects');
+  for (const portrait of [false, true]) {
+    const blocks = projectBoard({ ...project, projectNavigation }, portrait);
+    const hero = blocks.find(b => b.subtype === 'image');
+    assert.equal(hero.content.src, image);
+    const plane = createBlock(hero, loader).userData.mesh.children.find(child => child.isMesh);
+    await new Promise(setImmediate);
+    assert.equal(plane.geometry.parameters.width * plane.scale.x, hero.worldW);
+    assert.equal(plane.geometry.parameters.height * plane.scale.y, hero.worldD);
+    const map = plane.material.map;
+    // The site centres its content in a 1200px column, with 16px below the cards.
+    assert.ok(width * map.repeat.x >= 1200);
+    assert.ok(height * map.repeat.y >= height - 32);
+    assert.ok(Math.abs(width * map.repeat.x / (height * map.repeat.y) - hero.worldW / hero.worldD) < 1e-8);
+    const catalogue = catalogueBoard(projects, portrait, pages, {
+      pageIndex: Math.floor(projectNavigation.index / catalogueCapacity(portrait, false)),
+    });
+    const thumbnail = catalogue.find(b => b.action?.target === project.id);
+    assert.equal(thumbnail.content.src, image);
+    assert.equal(thumbnail.content.fit, 'contain');
+  }
 });
 
 

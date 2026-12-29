@@ -173,7 +173,7 @@ export function catalogueBoard(page, portrait, pages, { compact = false, pageInd
   const items = all.slice(start, start + capacity).map(({ target }) => {
     const details = find(target).projectDetails;
     const src = details.placeholder ? null : details.image;
-    return { target, src, alt: details.imageAlt, ...getWorkCaption(details) };
+    return { target, src, alt: details.imageAlt, fit: details.presentation?.thumbnailFit, ...getWorkCaption(details) };
   });
 
   const header = portrait ? 2.55 : compact ? 1.26 : 1.52;
@@ -334,9 +334,10 @@ export function projectBoard(page, portrait) {
   }
 
   const image = portrait ? [0, 3.1, 7.2, 4] : [0, 1.45, 7.2, 4.65];
+  const fit = details.presentation?.heroFit ?? 'contain';
   put('hero', image, null, paper, 1.65, {
     type: 'content', subtype: 'image',
-    content: { src: details.image, alt: details.imageAlt, fit: 'contain', imageScale: 0.985 },
+    content: { src: details.image, alt: details.imageAlt, fit, imageScale: fit === 'cover' ? 1 : 0.985 },
   });
   put('title', portrait ? [0, 1.5, 7.2, 1.6] : [7.2, 1.45, 6, 1.85],
     'headline', paper, 1.65, title);

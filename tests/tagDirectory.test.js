@@ -22,7 +22,8 @@ test('catalog includes all active and unassigned topics, organizations and years
   assert.equal(page.tags.filter((tag) => tag.id === 'ai').length, 1);
   assert.equal(page.tags.find((tag) => tag.id === 'ai').kind, 'topic');
   assert.ok(!page.tags.some(tag => tag.id === 'radboards'));
-  assert.deepEqual(page.emptyTagIds, ['ai']);
+  assert.deepEqual(page.emptyTagIds, []);
+  assert.ok(getProjectTags(byId.get('mementoMoriClock').projectDetails).includes('AI'));
   const years = page.tags.filter(tag => tag.kind === 'year');
   assert.equal(years[0].id, '2027');
   assert.equal(years.at(-1).id, '2019');

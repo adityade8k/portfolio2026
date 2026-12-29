@@ -41,7 +41,7 @@ test('year filters use the authored dates for the printer dashboard, Powai, and 
   assert.deepEqual(targets(earliest.projectItems).sort(), ['animatedVideoProduction', 'plasticSweeper']);
 });
 
-test('XR results normalize the tag and keep the instrument first and the workshop and Astral Projection last', () => {
+test('XR results normalize the tag and show the VR kitchen and instrument before older work and placeholders', () => {
   const page = createTagProjectPage({ ...data, pages: [...data.pages, directory] }, '  XR / VR ', 'astralProjection');
   assert.equal(page.id, 'tag:xr-vr');
   assert.equal(page.title, 'XR / VR');
@@ -49,7 +49,7 @@ test('XR results normalize the tag and keep the instrument first and the worksho
   const blocks = catalogueBoard(page, false, data.pages);
   assert.equal(blocks.find(b => b.action?.type === 'back')?.action.target, 'astralProjection');
   const displayed = blocks.filter(b => b.face === 'work').map(b => b.action.target);
-  assert.equal(displayed[0], 'xrToneSynthesizerBeatSequencer');
+  assert.deepEqual(displayed.slice(0, 2), ['thodaAurBhuno', 'xrToneSynthesizerBeatSequencer']);
   assert.deepEqual(displayed.slice(-2), ['nyuK12XrCohort2026', 'astralProjection']);
 });
 

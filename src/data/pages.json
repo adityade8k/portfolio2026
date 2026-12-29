@@ -192,6 +192,7 @@
         {
           "id": "mementoMoriClock",
           "title": "Memento Mori Clock",
+          "thumbnail": "/images/memento-mori/qwen-and-sd-turbo.svg",
           "target": "mementoMoriClock"
         },
         {
@@ -202,11 +203,13 @@
         {
           "id": "thodaAurBhuno",
           "title": "Thoda Aur Bhuno",
+          "thumbnail": "/images/thoda-aur-bhuno/kitchen-environment.webp",
           "target": "thodaAurBhuno"
         },
         {
           "id": "makerSpaceWebsiteRevamp",
-          "title": "Maker Space Website Revamp",
+          "title": "NYU MakerSpace Website Revamp",
+          "thumbnail": "/images/makerspace/reservations.jpg",
           "target": "makerSpaceWebsiteRevamp"
         },
         {
@@ -1312,9 +1315,163 @@
       "id": "makerSpaceWebsiteRevamp",
       "template": "projectDetail",
       "projectDetails": {
-        "title": "Maker Space Website Revamp",
-        "placeholder": true,
+        "title": "NYU MakerSpace Website Revamp",
+        "tileSubtitle": "A design system for AI-assisted edits",
+        "image": "/images/makerspace/reservations.jpg",
+        "imageAlt": "The NYU MakerSpace Reservations page with booking cards for the Roland vinyl cutter and Cricut Maker.",
+        "tags": [
+          "AI",
+          "DESIGN SYSTEMS",
+          "WORDPRESS"
+        ],
+        "textBlocks": [
+          "I turned our Figma components into a CSS guide that an AI agent can follow when editing the MakerSpace website."
+        ],
+        "link": {
+          "label": "VISIT SITE",
+          "url": "https://makerspace.engineering.nyu.edu/reservations/"
+        },
+        "modal": {
+          "title": "NYU MakerSpace Website Revamp",
+          "introHeading": "Why am I describing the same button again?",
+          "sections": [
+            {
+              "type": "image",
+              "src": "/images/makerspace/reservations.jpg",
+              "width": 1456,
+              "height": 802,
+              "alt": "The live Reservations page with links to training and storage, followed by the vinyl cutter and Cricut Maker in the Soft Lab."
+            },
+            {
+              "type": "text",
+              "content": "When I started using Astra to rebuild our WordPress pages, the agent spent a lot of time figuring out what each page should look like. We’d already made those decisions in Figma. I wanted to ask Astra to add a training session and know exactly which button I’d get."
+            },
+            {
+              "type": "heading",
+              "content": "Moving to CampusPress"
+            },
+            {
+              "type": "text",
+              "content": "My first job was moving the NYU MakerSpace website from private WordPress hosting to CampusPress. I audited the content as we moved it to make sure we kept everything, from machine instructions to the links students use to book training."
+            },
+            {
+              "type": "text",
+              "content": "The old site relied on a mix of widgets. Keeping track of which one controlled what, and which version we were using, made even small edits a chore. I consolidated the page content into plain HTML with one shared stylesheet in WordPress."
+            },
+            {
+              "type": "image",
+              "src": "/images/makerspace/trainings.jpg",
+              "width": 1280,
+              "height": 673,
+              "alt": "The Trainings page opens with the required safety orientation and a link to book it.",
+              "caption": "The first thing students see on Trainings is the safety orientation they need before they can use any machine."
+            },
+            {
+              "type": "heading",
+              "content": "A web style guide in Figma"
+            },
+            {
+              "type": "text",
+              "content": "Bowen He, a fellow Design Lab Coordinator, created the new visual identity for the MakerSpace. I translated his work into a web style guide in Figma, defining the type, colours and spacing. The library now includes 123 components and variants based on the pages our team maintains."
+            },
+            {
+              "type": "image",
+              "src": "/images/makerspace/figma-library.webp",
+              "width": 1440,
+              "height": 991,
+              "alt": "The MakerSpace component library in Figma with colour-coded icons for the six labs and sections for foundations, components and page examples.",
+              "caption": "Each lab has a colour and an icon that follow it from the machine directory to training and reservations."
+            },
+            {
+              "type": "text",
+              "content": "A laser cutter can have two training options. A printer might take requests instead of reservations. I designed variants for those differences and wrote the corresponding rules in the WordPress admin’s Additional CSS field."
+            },
+            {
+              "type": "image",
+              "src": "/images/makerspace/figma-booking-cards.webp",
+              "width": 1440,
+              "height": 832,
+              "alt": "Six Figma booking card variants for training, rotary training, optional training, print requests, reservations and material choices.",
+              "caption": "In Figma, the booking cards sit alongside the CSS class names I used to implement them."
+            },
+            {
+              "type": "heading",
+              "content": "One laser cutter, three pages"
+            },
+            {
+              "type": "text",
+              "content": "I used the stylesheet itself as the guide I’d normally write in Markdown for an AI agent. The comments explain how the components fit together, and the CSS defines exactly how they look. I gave Astra that one file and asked it to rebuild the pages using those classes."
+            },
+            {
+              "type": "text",
+              "content": "Switch between pages below and watch the Epilog Fusion M2. All three pages use the same .ms-card class. On Trainings, .ms-training-actions groups the buttons for standard and rotary training."
+            },
+            {
+              "type": "gallery",
+              "compareLabel": "Compare the Epilog Fusion M2 across MakerSpace pages",
+              "fullWidth": true,
+              "images": [
+                {
+                  "label": "Machines",
+                  "src": "/images/makerspace/laser-machines.jpg",
+                  "width": 1244,
+                  "height": 358,
+                  "mobileSrc": "/images/makerspace/m2-machines.jpg",
+                  "alt": "Epilog Fusion M2 with Training Required and Reservation Required tags.",
+                  "caption": "The directory tells students what they need before they can use the M2."
+                },
+                {
+                  "label": "Trainings",
+                  "src": "/images/makerspace/laser-trainings.jpg",
+                  "width": 1244,
+                  "height": 403,
+                  "mobileSrc": "/images/makerspace/m2-trainings.jpg",
+                  "alt": "Epilog Fusion M2 with separate buttons to book standard and rotary training.",
+                  "caption": "The M2 has a second training option for its rotary attachment."
+                },
+                {
+                  "label": "Reservations",
+                  "src": "/images/makerspace/laser-reservations.jpg",
+                  "width": 1244,
+                  "height": 358,
+                  "mobileSrc": "/images/makerspace/m2-reservations.jpg",
+                  "alt": "Epilog Fusion M2 with a single Reserve button.",
+                  "caption": "Once students have trained, they can reserve time on the machine."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "content": "Who makes the next edit?"
+            },
+            {
+              "type": "text",
+              "content": "I presented the redesign and the AI workflow at NYU MakerSpace’s 10th anniversary celebration. Our team can now fix a link by hand in WordPress or use Astra to make the same change across a whole set of pages."
+            },
+            {
+              "type": "text",
+              "content": "The next thing I want to build is a dashboard where a coordinator can describe an update in plain language. The agent would make the change by editing only the site’s HTML and CSS."
+            },
+            {
+              "type": "link",
+              "label": "See the Fusion M2 on the MakerSpace website",
+              "url": "https://makerspace.engineering.nyu.edu/machines/fusion-m2/"
+            }
+          ],
+          "metadata": {
+            "role": "Design Lab Coordinator · Web development and AI workflow design",
+            "status": "Ongoing",
+            "years": [
+              "2026"
+            ],
+            "organizations": [
+              "NYU MakerSpace"
+            ]
+          }
+        },
         "metadata": {
+          "role": "Design Lab Coordinator · Web development and AI workflow design",
+          "status": "Ongoing",
           "years": [
             "2026"
           ],
@@ -1322,7 +1479,15 @@
             "NYU MakerSpace"
           ]
         },
-        "tileSubtitle": "Visual redesign and platform migration"
+        "presentation": {
+          "layout": "overview",
+          "heroFit": "cover",
+          "thumbnailFit": "contain",
+          "imageSize": [
+            1456,
+            802
+          ]
+        }
       }
     },
     {
@@ -1350,8 +1515,109 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "Thoda Aur Bhuno",
-        "placeholder": true,
+        "tileSubtitle": "Cooking with real aromas in VR",
+        "image": "/images/thoda-aur-bhuno/kitchen-environment.webp",
+        "imageAlt": "A sunlit virtual kitchen with a kadai over a blue flame and bowls of spices lined up beside the stove.",
+        "tags": [
+          "XR / VR",
+          "UNREAL ENGINE",
+          "SIMULATION"
+        ],
+        "textBlocks": [
+          "Stir a curry in VR, smell the masala as it roasts, then take off the headset and taste the dish."
+        ],
+        "link": {
+          "label": "READ BLOG",
+          "url": "/blog/thoda-aur-bhuno.html"
+        },
+        "modal": {
+          "title": "Thoda Aur Bhuno",
+          "introHeading": "Do I add water yet?",
+          "sections": [
+            {
+              "type": "text",
+              "content": "“Thoda aur bhuno” is Hindi for “cook it a little longer.” If you’re making a curry for the first time, how do you know how much longer? I built a kitchen in Unreal Engine so you could see and smell what those extra minutes do to the masala."
+            },
+            {
+              "type": "image",
+              "src": "/images/thoda-aur-bhuno/playtest-controller-and-cup.webp",
+              "width": 1800,
+              "height": 1200,
+              "alt": "A player reaches forward with a VR controller as I bring a small cup up to the headset.",
+              "caption": "The player stirred the masala. I was in charge of the smells."
+            },
+            {
+              "type": "heading",
+              "content": "Watch the spatula"
+            },
+            {
+              "type": "text",
+              "content": "I programmed the cooking sequence on desktop before moving it into VR. One detail I kept coming back to was the trail the spatula leaves behind. At first, the oil flows straight back into the gap. As the onions and garlic cook down into a paste, the track stays put."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/images/thoda-aur-bhuno/unreal-onion-pour.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "alt": "A steel bowl tips chopped pink onions into hot oil in the virtual pan.",
+                  "caption": "Tipping onions into the kadai in the desktop prototype."
+                },
+                {
+                  "src": "/images/thoda-aur-bhuno/unreal-whole-spices.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "alt": "A spatula rests beside the softened onions, dried red chillies, cinnamon and bay leaves.",
+                  "caption": "The whole spices go in just before the garlic."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "content": "Three cups of the same masala"
+            },
+            {
+              "type": "text",
+              "content": "At the Hyper Lab playtest, I followed each player’s pan on a monitor. I’d roasted the masala for three different lengths of time. As it darkened in the virtual pan, I opened the matching cup and held it under the headset."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/images/thoda-aur-bhuno/playtest-smell-cup.webp",
+                  "width": 1800,
+                  "height": 1200,
+                  "alt": "A seated player holds a VR controller while I offer a scent sample under the headset.",
+                  "caption": "Players could smell the ingredients without letting go of the controllers."
+                },
+                {
+                  "src": "/images/thoda-aur-bhuno/playtest-tasting.webp",
+                  "width": 1800,
+                  "height": 1200,
+                  "alt": "The same player, now without the headset, tastes the gravy with flatbread.",
+                  "caption": "I served the finished dish with flatbread at the same desk."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "label": "Read the full Multisensory VR post",
+              "url": "/blog/thoda-aur-bhuno.html"
+            }
+          ],
+          "metadata": {
+            "role": "Solo project · VR development and scent design",
+            "years": [
+              "2026"
+            ],
+            "organizations": [
+              "NYU ITP"
+            ]
+          }
+        },
         "metadata": {
+          "role": "Solo project · VR development and scent design",
           "years": [
             "2026"
           ],
@@ -1359,7 +1625,13 @@
             "NYU ITP"
           ]
         },
-        "tileSubtitle": "Multisensory VR curry cooking simulator"
+        "presentation": {
+          "layout": "overview",
+          "imageSize": [
+            1920,
+            1080
+          ]
+        }
       }
     },
     {
@@ -1367,8 +1639,106 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "Memento Mori Clock",
-        "placeholder": true,
+        "tileSubtitle": "A desk clock with 100 faces",
+        "image": "/images/memento-mori/qwen-and-sd-turbo.svg",
+        "imageAlt": "Three experimental clock faces show 10:08 using small dials, coloured bands and a glowing ring.",
+        "tags": [
+          "AI",
+          "GENERATIVE",
+          "PHYSICAL COMPUTING"
+        ],
+        "textBlocks": [
+          "I built a desk clock with 100 faces to see if it could learn my taste and design the next one."
+        ],
+        "link": {
+          "label": "READ BLOG",
+          "url": "https://golden-keyboard-ac0.notion.site/Final-Project-Making-Memento-Mori-43beb9efd6ef8156a27ce61e3c9c3771"
+        },
+        "modal": {
+          "title": "Memento Mori Clock",
+          "introHeading": "What would you inherit?",
+          "sections": [
+            {
+              "type": "text",
+              "content": "If I left you my watch, you’d know what I liked the day I bought it. What if I’d spent twenty years telling it which faces I liked? I wanted it to draw one neither of us had ever seen and have you say, “Yeah, Aditya would have liked this.”"
+            },
+            {
+              "type": "image",
+              "src": "/images/memento-mori/qwen-and-sd-turbo.svg",
+              "width": 1024,
+              "height": 512,
+              "alt": "Three clock experiments use a pair of dials, four stacks of coloured bands and a bright mark on a ring.",
+              "caption": "All three of these experiments with Qwen and SD-Turbo are trying to tell you it’s 10:08."
+            },
+            {
+              "type": "heading",
+              "content": "Apparently I really like clocks"
+            },
+            {
+              "type": "text",
+              "content": "I used Astra, an AI coding assistant, to turn 98 references into 100 working clock faces. I built Clock Studio to check each one over a simulated day, then rated them by swiping on the clock’s four-inch touchscreen."
+            },
+            {
+              "type": "text",
+              "content": "I disliked four. I’d spent weeks picking out clocks I liked and then asked myself if I liked them."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "src": "/images/memento-mori/cardboard-prototype.webp",
+                  "width": 960,
+                  "height": 1280,
+                  "alt": "A working blue clock face on a touchscreen propped up in a cardboard stand.",
+                  "caption": "I used cardboard to find an angle I could read from my desk."
+                },
+                {
+                  "src": "/images/memento-mori/enclosures.webp",
+                  "width": 1280,
+                  "height": 962,
+                  "alt": "Four iterations of the printed case show the internal mounts and USB openings.",
+                  "caption": "I designed and 3D printed a two-part case for the ESP32-S3, touchscreen, battery-backed clock and speaker."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "content": "1,440 minutes, 16 different images"
+            },
+            {
+              "type": "text",
+              "content": "I thought the hard part would be teaching a model my taste. Then I ran Qwen’s first design through a full day. It showed the same image at midnight and at 287 other times."
+            },
+            {
+              "type": "text",
+              "content": "I let Qwen design the layout and had the clock fill in the digits. The next nine faces showed every minute correctly. The clock on my desk keeps time and saves my votes. It still can’t reliably invent a new face and predict whether I’ll like it."
+            },
+            {
+              "type": "image",
+              "src": "/images/memento-mori/beadtime-departure-board-tide-table.svg",
+              "width": 1024,
+              "height": 512,
+              "alt": "Two faces count out the digits with rows of beads. The third stacks block numerals on a black background.",
+              "caption": "Beadtime, Departure Board and Tide Table, each showing 10:08."
+            },
+            {
+              "type": "link",
+              "label": "Read Making Memento Mori on my Time blog",
+              "url": "https://golden-keyboard-ac0.notion.site/Final-Project-Making-Memento-Mori-43beb9efd6ef8156a27ce61e3c9c3771"
+            }
+          ],
+          "metadata": {
+            "role": "Clock design, programming and fabrication",
+            "years": [
+              "2026"
+            ],
+            "organizations": [
+              "NYU ITP"
+            ]
+          }
+        },
         "metadata": {
+          "role": "Clock design, programming and fabrication",
           "years": [
             "2026"
           ],
@@ -1376,7 +1746,13 @@
             "NYU ITP"
           ]
         },
-        "tileSubtitle": "Training an AI model to generate unique clock faces"
+        "presentation": {
+          "layout": "overview",
+          "imageSize": [
+            1024,
+            512
+          ]
+        }
       }
     },
     {
@@ -3661,8 +4037,6 @@
       }
     }
   ],
-  "unassignedTags": [
-    "AI"
-  ],
+  "unassignedTags": [],
   "unassignedYears": []
 }

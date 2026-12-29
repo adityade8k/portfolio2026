@@ -482,6 +482,7 @@ export class ProjectDetails {
   createContent(section) {
     if (section.type === 'image') return this.createImage(section);
     if (section.type === 'gallery') {
+      if (section.compareLabel) return this.createComparison(section);
       const gallery = element('div', 'cricket-gallery');
       for (const image of section.images ?? []) {
         const panel = this.panel('cricket-media', 'right');
@@ -520,16 +521,52 @@ export class ProjectDetails {
     return element('p', '', section.content);
   }
 
+  createComparison({ compareLabel, images }) {
+    const panel = this.panel('cricket-comparison', 'right');
+    const controls = element('div', 'cricket-comparison__controls');
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', compareLabel);
+    const views = element('div', 'cricket-comparison__views');
+    views.setAttribute('aria-live', 'polite');
+    const figures = images.map(image => this.createImage(image));
+    const buttons = images.map(({ label }, index) => {
+      const button = element('button', '', label);
+      button.type = 'button';
+      button.addEventListener('click', () => select(index));
+      return button;
+    });
+    function select(index) {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index));
+        figures[i].setAttribute('aria-hidden', String(i !== index));
+      });
+    }
+    select(0);
+    controls.append(...buttons);
+    views.append(...figures);
+    panel.append(controls, views);
+    return panel;
+  }
+
   createImage(section, eager = false) {
     const figure = element('figure', 'cricket-figure');
     const image = element('img');
-    image.src = section.src;
     image.alt = section.alt ?? section.caption ?? '';
     if (section.width > 0) image.width = section.width;
     if (section.height > 0) image.height = section.height;
     image.loading = eager ? 'eager' : 'lazy';
     image.decoding = 'async';
-    figure.appendChild(image);
+    if (section.mobileSrc) {
+      const picture = element('picture');
+      const source = element('source');
+      source.media = '(max-width: 699px)';
+      source.srcset = section.mobileSrc;
+      picture.append(source, image);
+      figure.appendChild(picture);
+    } else {
+      figure.appendChild(image);
+    }
+    image.src = section.src;
     if (section.caption) figure.appendChild(element('figcaption', '', section.caption));
     return figure;
   }
