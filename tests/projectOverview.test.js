@@ -87,7 +87,7 @@ test('every active overview preserves image proportions, exposes metadata tags, 
         assert.equal(hero, undefined);
         assert.ok(!blocks.some(b => b.type === 'moreInfo'));
         if (project.projectDetails.presentation?.layout === 'fillers') {
-          assert.ok(blocks.every(b => b.outsideProject || b.type === 'filler'), project.id);
+          assert.ok(blocks.every(b => b.outsideProject || b.type === 'filler' || b.metadataKind), project.id);
         }
       } else {
         const [width, height] = project.projectDetails.presentation.imageSize;
@@ -96,8 +96,8 @@ test('every active overview preserves image proportions, exposes metadata tags, 
       }
       assert.equal(blocks.filter((b) => b.id.endsWith('-text-wide')).length, blank ? 0 : 1);
       assert.ok(!blocks.some((b) => b.id.endsWith('-text-tall') || b.id.endsWith('-tags-label')));
-      const metadata = project.projectDetails.metadata ?? { years: [], organizations: [] };
-      assert.deepEqual(blocks.filter((b) => b.metadataKind).map((b) => b.action.tag), [...metadata.years, ...metadata.organizations], project.id);
+      const { years = [], organizations = [] } = project.projectDetails.metadata ?? {};
+      assert.deepEqual(blocks.filter((b) => b.metadataKind).map((b) => b.action.tag), [...years, ...organizations], project.id);
       const cells = new Set();
       for (const block of blocks.filter((b) => !b.outsideProject && b.subtype !== 'heroSurround')) {
         for (let y = block.gridY * 2; y < (block.gridY + block.gridH) * 2; y++) {

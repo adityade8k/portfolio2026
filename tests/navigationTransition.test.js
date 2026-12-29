@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { getBlockFootprints, InfiniteGrid } from '../src/core/infiniteGrid.js';
+import { getBlockFootprints, gridRestHeight, InfiniteGrid } from '../src/core/infiniteGrid.js';
 import { TransitionManager } from '../src/core/transitionManager.js';
 
 function block(blockData) {
@@ -394,6 +394,38 @@ test('list replacements also remove old blocks before the replacement rises', as
   await manager.replaceChildren({ parent, oldChildren: [oldBlock], newChildren: [newBlock] });
   assert.deepEqual(steps, ['exit', 'enter']);
   assert.equal(newBlock.parent, parent);
+});
+
+test('catalogue rows swap at filler height with both bases on the floor', async () => {
+  const manager = new TransitionManager();
+  const parent = new THREE.Group();
+  const oldBlock = block({ face: 'work' });
+  const newBlock = block({ face: 'work' });
+  parent.add(oldBlock);
+  const animateObjects = manager.animateObjects.bind(manager);
+  const assertAtFillerHeight = (tile) => {
+    const { mesh } = tile.userData;
+    const height = mesh.userData.originalHeight * mesh.scale.y;
+    assert.equal(height, gridRestHeight);
+    assert.ok(Math.abs(mesh.position.y - height / 2) < 1e-8);
+  };
+  manager.animateObjects = async (objects, direction, options) => {
+    if (direction === 'exit') {
+      assert.deepEqual(parent.children, [oldBlock]);
+      await animateObjects(objects, direction, options);
+      assertAtFillerHeight(oldBlock);
+    } else {
+      assert.deepEqual(parent.children, [newBlock]);
+      assertAtFillerHeight(newBlock);
+      await animateObjects(objects, direction, options);
+    }
+  };
+  await manager.replaceChildren({
+    parent, oldChildren: [oldBlock], newChildren: [newBlock],
+    camera: new THREE.OrthographicCamera(), reduceMotion: true,
+  });
+  assert.equal(newBlock.userData.mesh.scale.y, 1);
+  assert.equal(newBlock.userData.mesh.position.y, 1);
 });
 
 test('page swaps run 50% faster without changing project travel arrival timing', async () => {

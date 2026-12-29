@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createProjectGallery, getProjectTilePosition, recordProjectVisit, getGalleryReturnTiles, getGalleryReturnPlan } from '../src/core/projectGallery.js';
 import { generateLayout } from '../src/core/layoutEngine.js';
-import { getNewestProjectItems, getProjectNavigation, resolveCategoryPageId } from '../src/core/projectNavigation.js';
+import { getProjectNavigation, getWorkIndexItems, resolveCategoryPageId } from '../src/core/projectNavigation.js';
 import { TransitionManager } from '../src/core/transitionManager.js';
 
 const { pages } = JSON.parse(readFileSync(new URL('../src/data/pages.json', import.meta.url)));
@@ -30,8 +30,8 @@ test('the return path contains visited tiles once in reverse visit order, includ
 });
 
 for (const categoryId of ['projects', 'experiments', 'teaching']) {
-  test(`${categoryId}: all projects coexist in order, with working entry and wraparound targets`, () => {
-    const items = getNewestProjectItems(pages.find((page) => page.id === categoryId), pages);
+  test(`${categoryId}: gallery placement, entry and wraparound targets match the catalogue`, () => {
+    const items = getWorkIndexItems(pages.find((page) => page.id === categoryId), pages);
     const builtPages = [];
     const gallery = createProjectGallery(pages, categoryId, (page, navigation) => {
       builtPages.push(page.id);
@@ -48,6 +48,7 @@ for (const categoryId of ['projects', 'experiments', 'teaching']) {
       assert.equal(tile.parent, gallery);
       assert.ok(tile.position.equals(getProjectTilePosition(index)));
       const navigation = getProjectNavigation(pages, item.target);
+      assert.equal(navigation.index, index);
       assert.equal(navigation.previousPageId, items[(index - 1 + items.length) % items.length].target);
       assert.equal(navigation.nextPageId, items[(index + 1) % items.length].target);
     });

@@ -24,7 +24,7 @@
 | Reviewer task | Design decision |
 | --- | --- |
 | See the range immediately | Put three image shortcuts directly on the Mondrian board. StanceBeam shows shipped UI, VR Synth shows spatial interaction, and 3D Walkthroughs shows real-time environments. Keep a single hit area for the image and caption. |
-| Pick a project by sight | Open the Catalogue from each category. Use existing titles, thumbnails and metadata, with counts and a current-project indicator. Put documented projects before poster-only and pending entries in the catalogue and tag results. Keep the original gallery sequence. Flag empty topics with a zero. |
+| Pick a project by sight | Open the Catalog from each category. Use existing titles, thumbnails and metadata, with counts and a current-project indicator. Put documented projects before poster-only and pending entries in the catalog and tag results. Keep the original gallery sequence. Flag empty topics with a zero. |
 | Read or recover from a drag | Label the view switch, show a reset control after camera movement and keep the list usable without dragging. Keep the isometric camera and the original gallery navigation. |
 | Predict what a click will do | Use → for internal destinations, ↗ for external links and ↓ for jumps within a page. Give View details and the live project link distinct labels. |
 | Find proof quickly | Use the original chapter headings for a Sections menu. Mark chapters with video. Link directly to the original broadcast clip and the existing XR demonstration from their covers. Label the synth launch action with Meta Quest and emphasize the credited role where supplied. |

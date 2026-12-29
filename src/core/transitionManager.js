@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { easeTileSpring, getTileHeight, tileRiseDuration, tileRiseStagger } from './siteBoards.js';
 
 export class TransitionManager {
   constructor({
@@ -49,28 +50,40 @@ export class TransitionManager {
     }
   }
 
-  async replaceChildren({ parent, oldChildren, newChildren, onTransitionStart }) {
+  async replaceChildren({ parent, oldChildren, newChildren, onTransitionStart, camera, reduceMotion }) {
     if (this.isTransitioning) {
       return false;
     }
 
     this.isTransitioning = true;
+    const mountNewChildren = () => {
+      for (const child of newChildren) {
+        parent.add(child);
+        this.setGroupProgress(child, 0, Boolean(camera));
+      }
+    };
+    try {
+      if (!camera) mountNewChildren();
+      onTransitionStart?.();
 
-    newChildren.forEach((child) => {
-      parent.add(child);
-      this.setGroupProgress(child, 0);
-    });
-    onTransitionStart?.();
-
-    if (oldChildren.length > 0) await this.animateObjects(oldChildren, 'exit');
-    oldChildren.forEach((child) => {
-      parent.remove(child);
-      disposeGroup(child);
-    });
-    await this.animateObjects(newChildren, 'enter');
-
-    this.isTransitioning = false;
-    return true;
+      if (oldChildren.length > 0) {
+        await this.animateObjects(oldChildren, 'exit', camera ? {
+          camera, duration: reduceMotion ? 0 : 180, stagger: 12,
+        } : undefined);
+      }
+      oldChildren.forEach((child) => {
+        parent.remove(child);
+        disposeGroup(child);
+      });
+      // The flattened rows share a visible base, so swap them in one frame.
+      if (camera) mountNewChildren();
+      await this.animateObjects(newChildren, 'enter', camera ? {
+        camera, duration: reduceMotion ? 0 : tileRiseDuration * 0.72, stagger: tileRiseStagger * 0.65,
+      } : undefined);
+      return true;
+    } finally {
+      this.isTransitioning = false;
+    }
   }
 
   animateGroup(group, direction) {
@@ -175,14 +188,21 @@ export class TransitionManager {
     }
   }
 
-  animateObjects(objects, direction, { duration = this.duration, stagger = this.stagger } = {}) {
+  animateObjects(objects, direction, { duration = this.duration, stagger = this.stagger, camera } = {}) {
+    const right = camera?.matrixWorld.elements;
     const meshes = objects
       .flatMap((object) => getBlockMeshes(object))
-      .sort((a, b) => a.getWorldPosition(tempA).x - b.getWorldPosition(tempB).x);
+      .sort((a, b) => {
+        const deltaX = a.getWorldPosition(tempA).x - b.getWorldPosition(tempB).x;
+        if (!right) return deltaX;
+        const screenDelta = deltaX * right[0] + (tempA.z - tempB.z) * right[2];
+        return direction === 'enter' ? -screenDelta : screenDelta;
+      });
 
     return this.animateMeshes(meshes, direction, {
       duration,
       delays: meshes.map((_, index) => index * stagger),
+      growFromGrid: Boolean(camera),
     });
   }
 
@@ -213,11 +233,12 @@ export class TransitionManager {
     return duration + delaySpread;
   }
 
-  animateMeshes(meshes, direction, { duration, delays }) {
+  animateMeshes(meshes, direction, { duration, delays, growFromGrid = false }) {
+    const entering = direction === 'enter';
     // With reduced motion, commit each layout before the next paint. Even a
     // one-frame tween can expose the empty space between two project tiles.
     if (duration === 0 || meshes.length === 0) {
-      meshes.forEach(mesh => this.setMeshProgress(mesh, direction === 'enter' ? 1 : 0));
+      meshes.forEach(mesh => this.setMeshProgress(mesh, entering ? 1 : 0, growFromGrid));
       return Promise.resolve();
     }
 
@@ -231,13 +252,12 @@ export class TransitionManager {
         meshes.forEach((mesh, index) => {
           const localElapsed = elapsed - delays[index];
           const t = clamp(localElapsed / duration, 0, 1);
-          const eased = easeInOutCubic(t);
-          const progress = direction === 'enter' ? eased : 1 - eased;
-          this.setMeshProgress(mesh, progress);
+          const eased = growFromGrid && entering ? easeTileSpring(t) : easeInOutCubic(t);
+          this.setMeshProgress(mesh, entering ? eased : 1 - eased, growFromGrid);
         });
 
         if (elapsed >= totalDuration) {
-          meshes.forEach((mesh) => this.setMeshProgress(mesh, direction === 'enter' ? 1 : 0));
+          meshes.forEach((mesh) => this.setMeshProgress(mesh, entering ? 1 : 0, growFromGrid));
           resolve();
           return;
         }
@@ -249,15 +269,21 @@ export class TransitionManager {
     });
   }
 
-  setGroupProgress(group, progress) {
+  setGroupProgress(group, progress, growFromGrid = false) {
     getBlockMeshes(group).forEach((mesh) =>
-      this.setMeshProgress(mesh, mesh.userData.skipPageTransition ? 0 : progress),
+      this.setMeshProgress(mesh, mesh.userData.skipPageTransition ? 0 : progress, growFromGrid),
     );
   }
 
-  setMeshProgress(mesh, progress) {
+  setMeshProgress(mesh, progress, growFromGrid = false) {
     const originalHeight = mesh.userData.originalHeight ?? 1;
     const originalY = mesh.userData.originalY ?? originalHeight / 2;
+    if (growFromGrid) {
+      const height = getTileHeight(originalHeight, progress);
+      mesh.scale.y = height / originalHeight;
+      mesh.position.y = originalY + (height - originalHeight) / 2;
+      return;
+    }
     const hiddenScale = 0.001;
     const scaleY = Math.max(hiddenScale, progress);
     const hiddenY = this.floorY - this.hideMargin - (originalHeight * hiddenScale) / 2;

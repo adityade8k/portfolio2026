@@ -10,17 +10,22 @@ const data = JSON.parse(readFileSync(new URL('../src/data/pages.json', import.me
 const byId = new Map(data.pages.map((page) => [page.id, page]));
 const activeIds = ['projects', 'experiments', 'teaching'].flatMap((id) => byId.get(id).projectItems.map((item) => item.target));
 
-test('catalog includes all active topic, year and organization tags plus unassigned AI exactly once', () => {
+test('catalog includes all active and unassigned topics, organizations and years once', () => {
   const page = createTagsPage(data);
-  const expected = new Set([...activeIds.flatMap((id) => getProjectTags(byId.get(id).projectDetails)), ...data.unassignedTags].map(normalizeTag));
+  const expected = new Set([
+    ...activeIds.flatMap(id => getProjectTags(byId.get(id).projectDetails)),
+    ...data.unassignedTags,
+    ...data.unassignedYears,
+  ].map(normalizeTag));
   assert.equal(page.tags.length, expected.size);
   assert.deepEqual(new Set(page.tags.map((tag) => tag.id)), expected);
-  assert.deepEqual(page.tags.find((tag) => tag.id === 'stancebeam'), {
-    id: 'stancebeam', label: 'StanceBeam', kind: 'organization',
-  });
   assert.equal(page.tags.filter((tag) => tag.id === 'ai').length, 1);
   assert.equal(page.tags.find((tag) => tag.id === 'ai').kind, 'topic');
+  assert.ok(!page.tags.some(tag => tag.id === 'radboards'));
   assert.deepEqual(page.emptyTagIds, ['ai']);
+  const years = page.tags.filter(tag => tag.kind === 'year');
+  assert.equal(years[0].id, '2027');
+  assert.equal(years.at(-1).id, '2019');
   assert.equal(page.backTarget, 'home');
   assert.equal(createTagsPage(data, { backTarget: 'liveBallData' }).backTarget, 'liveBallData');
   for (const kind of ['topic', 'organization', 'year']) {
@@ -32,6 +37,14 @@ test('catalog includes all active topic, year and organization tags plus unassig
   }
   assert.ok(page.tags.findIndex((tag) => tag.kind === 'organization') > page.tags.findLastIndex((tag) => tag.kind === 'topic'));
   assert.ok(page.tags.findIndex((tag) => tag.kind === 'year') > page.tags.findLastIndex((tag) => tag.kind === 'organization'));
+});
+
+test('the broadcast credits StanceBeam as a collaborator and lists only Cloudworx as the organization', () => {
+  const project = byId.get('liveBallData').projectDetails;
+  assert.deepEqual(project.metadata.organizations, ['Cloudworx Studio']);
+  assert.deepEqual(project.modal.metadata.organizations, ['Cloudworx Studio']);
+  assert.ok(project.modal.sections.some(section => section.content?.includes('with StanceBeam')));
+  assert.ok(!createTagsPage(data).tags.some(tag => tag.id === 'stancebeam'));
 });
 
 test('catalog normalizes duplicates and excludes inactive pages without changing full labels', () => {

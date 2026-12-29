@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getNewestProjectItems, getProjectNavigation } from './projectNavigation.js';
+import { getProjectNavigation, getWorkIndexItems } from './projectNavigation.js';
 
 // Arrange the tiles along the horizontal axis of the isometric view.
 const tileSpacing = 16.8;
@@ -22,7 +22,7 @@ export function createProjectGallery(pages, categoryId, createTile) {
   gallery.userData.projectTiles = new Map();
   gallery.userData.visitedPageIds = [];
 
-  for (const [index, item] of getNewestProjectItems(category, pages).entries()) {
+  for (const [index, item] of getWorkIndexItems(category, pages).entries()) {
     const page = pages.find((candidate) => candidate.id === item.target);
     const tile = createTile(page, getProjectNavigation(pages, page.id));
     tile.userData.projectPageId = item.target;

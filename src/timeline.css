@@ -1,93 +1,139 @@
 .timeline {
-  --inset: 20px;
-  --marker: 14px;
+  --inset: clamp(10px, 2.2vw, 44px);
+  --branch: clamp(54px, 16vw, 96px);
+  --gutter: clamp(8px, 1.5vw, 32px);
+  --rail: clamp(4px, .46vw, 8px);
   display: grid;
   gap: var(--division);
   text-align: left;
 }
 
 .timeline__heading {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 26px var(--inset);
+  padding: 18px 20px 20px;
   background: var(--yellow);
 }
 
-.timeline__heading .cricket-eyebrow { min-width: 30px; }
 .timeline__heading h3 {
   margin: 0;
-  font-size: clamp(27px, 5vw, 46px);
+  font-size: clamp(22px, 7.2vw, 46px);
   letter-spacing: -.035em;
   line-height: 1.05;
 }
 
 .timeline__list { margin: 0; padding: 0; list-style: none; }
-.timeline__list li { position: relative; }
-.timeline__list li + li { border-top: 1px solid var(--ink); }
-
-/* Join the centers of the square markers even when a role wraps. */
-.timeline__list li::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--inset) + var(--marker) / 2 - 1px);
-  top: -1px;
-  bottom: 0;
-  width: 2px;
-  background: var(--ink);
-  pointer-events: none;
-}
-
-.timeline__list li:first-child::before { top: 50%; }
-.timeline__list li:last-child::before { bottom: 50%; }
-
 .timeline__entry {
+  position: relative;
   display: grid;
   align-items: center;
-  grid-template-columns: var(--marker) minmax(0, 1fr) auto;
-  grid-template-areas: "marker date arrow" "marker detail arrow";
-  gap: 6px 14px;
-  padding: 18px var(--inset);
+  grid-template-columns: var(--branch) minmax(0, 1fr) auto;
+  grid-template-areas: "branch date arrow" "branch detail arrow";
+  gap: 6px var(--gutter);
+  padding-inline: var(--inset);
   color: var(--ink);
   text-decoration: none;
 }
 
-.timeline__entry::before {
+/* Keep the separators off the paths so branches run continuously across rows. */
+.timeline__list li + li .timeline__entry::before {
   content: "";
-  position: relative;
-  grid-area: marker;
-  width: var(--marker);
-  aspect-ratio: 1;
-  box-sizing: border-box;
-  border: 2px solid var(--ink);
-  background: var(--red);
+  position: absolute;
+  inset: 0 0 auto calc(var(--inset) + var(--branch) + var(--gutter));
+  border-top: 1px solid var(--ink);
 }
 
-.timeline__entry[data-kind="study"]::before { background: var(--blue); }
-.timeline__date {
-  grid-area: date;
+.timeline [data-kind="work"] { --swatch: var(--red); }
+.timeline [data-kind="teaching"] { --swatch: var(--blue); }
+.timeline [data-kind="study"] { --swatch: var(--yellow); }
+
+.timeline__branch {
+  grid-area: branch;
+  align-self: stretch;
+  position: relative;
+}
+
+.timeline__branch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.timeline__branch path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.timeline__outline {
+  stroke: var(--ink);
+  stroke-width: calc(var(--rail) + 2px);
+}
+
+.timeline__line {
+  stroke: var(--swatch);
+  stroke-width: var(--rail);
+}
+
+.timeline__node {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(15px, 1.65vw, 26px);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  background: var(--swatch);
+}
+
+.timeline__secondary {
+  position: absolute;
+  inset: 50% 0 0;
+  border-top: 1px solid var(--ink);
+  background: var(--swatch);
+}
+
+.timeline__date,
+.timeline__kinds,
+.timeline__kind {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
+  align-items: center;
+}
+
+.timeline__date {
+  grid-area: date;
+  align-self: end;
+  padding-top: 16px;
+  gap: 5px 10px;
   font-size: 13px;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
+.timeline__kinds { gap: 4px 9px; }
 .timeline__kind {
+  gap: 5px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .05em;
   text-transform: uppercase;
+}
+
+.timeline__kind::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--ink);
+  background: var(--swatch);
 }
 
 .timeline__detail {
   grid-area: detail;
   display: grid;
   gap: 4px;
-  font-size: clamp(14px, 1.15vw, 17px);
-  line-height: 1.4;
+  padding-bottom: 16px;
+  font-size: clamp(14px, 1.15vw, 18px);
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
@@ -97,50 +143,60 @@
   letter-spacing: -.025em;
 }
 
-.timeline__entry svg {
+.timeline__alongside {
+  margin-top: 2px;
+  font-size: clamp(13px, 1vw, 16px);
+}
+
+.timeline__through { display: inline-block; }
+
+.timeline__arrow {
   grid-area: arrow;
-  width: 22px;
-  height: 22px;
+  width: clamp(18px, 2.2vw, 26px);
+  height: auto;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   transition: transform 160ms ease-out;
 }
 
-.timeline__entry:focus-visible { background: var(--yellow); }
-.timeline__entry:focus-visible svg { transform: translateX(5px); }
+.cricket-details .timeline__entry:focus-visible {
+  outline-offset: -3px;
+  background: #f4c43033;
+}
+.timeline__entry:focus-visible .timeline__arrow { transform: translateX(5px); }
 @media (hover: hover) {
-  .timeline__entry:hover { background: var(--yellow); }
-  .timeline__entry:hover svg { transform: translateX(5px); }
+  .timeline__entry:hover { background: #f4c43033; }
+  .timeline__entry:hover .timeline__arrow { transform: translateX(5px); }
 }
 
-@media (min-width: 600px) {
-  .timeline { --inset: 32px; --marker: 16px; }
+@media (min-width: 700px) {
+  .timeline { --branch: clamp(90px, 9vw, 140px); }
   .timeline__entry {
-    grid-template-columns: var(--marker) 7rem minmax(0, 1fr) auto;
-    grid-template-areas: "marker date detail arrow";
-    column-gap: clamp(18px, 2vw, 40px);
-    padding-block: 22px;
+    grid-template-columns: var(--branch) max(145px, 11vw) minmax(0, 1fr) auto;
+    grid-template-areas: "branch date detail arrow";
   }
-  .timeline__date { flex-direction: column; font-size: 15px; }
+  .timeline__date {
+    flex-direction: column;
+    align-self: center;
+    align-items: flex-start;
+    padding-block: 14px;
+    font-size: clamp(14px, 1.1vw, 18px);
+  }
+  .timeline__detail { padding-block: clamp(14px, 1.1vw, 22px); }
 }
 
 @media (min-width: 960px) {
   .timeline { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .timeline__heading {
     grid-column: 1 / 5;
-    display: block;
-    padding-block: 38px;
+    padding: 38px 32px;
   }
   .timeline__heading h3 {
     position: sticky;
     top: calc(var(--toolbar-height) + 32px);
-    margin-top: 45px;
-    max-width: 7ch;
-    font-size: clamp(44px, 5.2vw, 100px);
+    font-size: clamp(40px, 4.6vw, 100px);
+    white-space: nowrap;
   }
-  .timeline__entries {
-    grid-column: 5 / -1;
-    --inset: clamp(32px, 4vw, 72px);
-  }
+  .timeline__entries { grid-column: 5 / -1; }
 }

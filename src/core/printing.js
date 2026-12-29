@@ -5,7 +5,7 @@ const [paper, , blue, yellow, ink] = DEFAULT_PALETTE;
 const pad = n => String(n).padStart(2, '0');
 const titleCase = text => text.toLowerCase().replace(/\s+/g, ' ').replace(/(^|& )\w/g, c => c.toUpperCase());
 
-// Home keys use their destination, reading plates use their face.
+// Keep corner previews scoped to the destination, tag kind or reading plate.
 const corners = {
   name: 'bottom-left',
   intro: 'top-left',
@@ -19,10 +19,16 @@ const corners = {
   more: 'bottom-left',
   external: 'bottom-left',
   heading: 'bottom-left',
-  result: 'top-left',
+  tagSection: 'bottom-left',
+  topic: 'bottom-left',
+  organization: 'bottom-left',
+  year: 'bottom-right',
+  tagHeading: 'bottom-left',
 };
 
-function textRole({ face, action }) {
+function textRole({ face, action, tagKind }) {
+  if (face === 'tag') return tagKind;
+  if (face === 'group' || face === 'tab') return 'tagSection';
   return face === 'primary' || face === 'section' || face === 'utility' ? action?.target : face;
 }
 
@@ -41,10 +47,24 @@ export function previewCorner(group, hit) {
   });
 }
 
+// Reprint just the two affected keys when browsing the catalogue in place.
+export function selectWork(group, target) {
+  for (const { userData: { blockData, mesh } } of group.children) {
+    if (blockData?.face !== 'work') continue;
+    const selected = blockData.action.target === target;
+    if (Boolean(blockData.selected) === selected) continue;
+    blockData.selected = selected;
+    const map = mesh.userData.print.material.map;
+    drawPrint(blockData, map.image);
+    map.needsUpdate = true;
+  }
+}
+
 // Print in world units on the top face itself. The same measured type and
 // arrow geometry scale with the key, including during camera moves and zooms.
 function drawPrint(block, canvas) {
-  const { worldW: w, worldD: d, face, color } = block;
+  const { worldW: w, worldD: d, face } = block;
+  const color = block.selected ? (block.color === yellow ? ink : yellow) : block.color;
   const [edge, align] = corners[textRole(block)]?.split('-') ?? [];
   const oppositeX = inset => align === 'right' ? inset : w - inset;
   const oppositeY = inset => edge === 'bottom' ? inset : d - inset;
@@ -129,6 +149,11 @@ function drawPrint(block, canvas) {
     ctx.restore();
   }
   const countStyle = { mono: true, tracking: 0.015 };
+  function cornerCount(text, margin, width, size) {
+    type(text, oppositeX(margin), oppositeY(margin), width, size, size, {
+      ...countStyle, align: align === 'right' ? 'left' : 'right', edge: edge === 'bottom' ? 'top' : 'bottom',
+    });
+  }
   const center = { align: 'center' };
   const inset = w > 6 ? 0.37 : 0.27;
   switch (face) {
@@ -150,6 +175,67 @@ function drawPrint(block, canvas) {
       const margin = compact ? 0.11 : 0.18;
       type(label, margin, y, w - margin * 3 - size, block.content.captionHeight * 0.8, size);
       arrow(w - margin - size / 2, y, size);
+      break;
+    }
+    case 'indexNav': {
+      const home = block.action.target === 'home';
+      if (home) arrow(w * 0.22, d / 2, w * 0.23, Math.PI, 0.13);
+      else type('#', w * 0.13, d / 2, w * 0.2, d * 0.6, 0.44, countStyle);
+      type(label, w * 0.4, d / 2, w * 0.53, d * 0.65, 0.43);
+      break;
+    }
+    case 'indexTab': {
+      const narrow = w < 2.6;
+      const size = narrow ? 0.34 : block.active ? 0.68 : 0.45;
+      const n = narrow ? 0.26 : 0.31;
+      const y = narrow ? d * 0.64 : d * 0.48;
+      type(label, 0.15, y, w - (narrow ? 0.3 : 0.98), d * (narrow ? 0.44 : 0.7), size, { wrap: !narrow });
+      type(pad(block.count), w - 0.16, narrow ? 0.29 : y, 0.57, 0.42, n,
+        { ...countStyle, align: 'right' });
+      if (block.active) ctx.fillRect(0.15, d - 0.17, w - 0.3, 0.075);
+      break;
+    }
+    case 'tagHeading': {
+      const narrow = w < 8;
+      const size = narrow ? 0.5 : 0.69;
+      const margin = narrow ? 0.18 : 0.23;
+      const count = narrow ? pad(block.count) : block.count + (block.count === 1 ? ' project' : ' projects');
+      const reserve = narrow ? 0.73 : 2.65;
+      cornerText('#\u2009' + label, margin, margin, size, { maxW: w - 2 * margin - reserve, wrap: true });
+      cornerCount(count, margin, reserve - 0.12, 0.34);
+      break;
+    }
+    case 'work': {
+      const { art, stacked, title, subtitle, period, role } = block.content;
+      const caption = period && title.includes(period) ? role : subtitle;
+      // On a short final page, make the title the artwork for an entry
+      // without a cover. Leave the bottom corner for its open arrow.
+      if (!art && d > 3) {
+        const mark = Math.min(d * 0.28, w * 0.36);
+        type(title, 0.28, 0.3, w - 0.56, d - mark - 0.85, Math.min(1.6, d * 0.21),
+          { edge: 'top', wrap: true });
+        type(caption, 0.28, d - 0.3, w - mark - 0.84, mark, 0.38,
+          { edge: 'bottom', weight: 400, wrap: true });
+        arrow(w - 0.28 - mark / 2, d - 0.3 - mark / 2, mark);
+        break;
+      }
+      const left = art && !stacked ? art[0] + 0.23 : 0.17;
+      const top = stacked ? art[1] + 0.19 : 0.17;
+      const width = w - left - 0.16;
+      const height = d - top - 0.16;
+      const large = height > 1.75 || width > 6;
+      const mark = large ? 0.4 : 0.3;
+      const titleSize = large ? 0.47 : stacked ? 0.394 : 0.35;
+      const style = { edge: 'top', tracking: -0.025, wrap: true };
+      const captionHeight = height * (large ? 0.36 : 0.42);
+      const textGap = height * (stacked ? 0.08 : 0.05);
+      const titleHeight = caption
+        ? Math.min(height * (stacked ? 0.62 : 0.53), height - captionHeight - textGap)
+        : height;
+      type(title, left, top, width - mark - 0.11, titleHeight, titleSize, style);
+      arrow(w - 0.16 - mark / 2, top + mark / 2, mark, 0, 0.12);
+      type(caption, left, d - 0.16, width, captionHeight, large ? 0.33 : 0.275,
+        { edge: 'bottom', wrap: true, weight: 400, tracking: -0.01, lineHeight: 1.1 });
       break;
     }
     case 'primary': {
@@ -224,19 +310,28 @@ function drawPrint(block, canvas) {
       break;
     }
     case 'group':
-    case 'tab':
-      ctx.fillStyle = block.accent;
-      ctx.fillRect(0, 0, w, 0.09);
-      ctx.fillStyle = fg;
-      type(label, 0.17, d * 0.53, w - 0.34, d * 0.68, 0.39);
+    case 'tab': {
+      const tab = face === 'tab';
+      const margin = 0.15;
+      cornerText(label, margin, 0.21, tab ? 0.4 : 0.5, { maxH: d - 0.75 });
+      cornerCount(pad(block.count), margin, 0.55, tab ? 0.28 : 0.32);
+      if (block.active) ctx.fillRect(margin, edge === 'bottom' ? d - 0.14 : 0.07, w - 2 * margin, 0.07);
       break;
+    }
     case 'tag': {
       const text = label.replace(/\s+/g, ' ') + (block.empty ? ' (0)' : '');
+      if (block.tagKind) {
+        const year = block.tagKind === 'year';
+        const size = year ? Math.min(0.94, w * 0.25) : block.tabbed ? 0.4 : 0.35;
+        cornerText(text, 0.15, Math.min(0.18, d * 0.17), size,
+          { tracking: -0.018, wrap: true, mono: year, lineHeight: 1 });
+        break;
+      }
       const mark = Math.min(0.27, w * 0.15, d * 0.5);
-      ctx.fillStyle = block.accent === yellow ? ink : block.accent ?? blue;
+      ctx.fillStyle = blue;
       type('#', 0.09, d / 2, mark, d * 0.85, mark * 1.3, countStyle);
       ctx.fillStyle = ink;
-      type(text, mark + 0.1, d / 2, w - mark - 0.18, d * 0.83, block.tagKind ? 0.32 : 0.29,
+      type(text, mark + 0.1, d / 2, w - mark - 0.18, d * 0.83, 0.29,
         { weight: 400, tracking: 0, wrap: d > 0.65 });
       break;
     }
@@ -245,21 +340,8 @@ function drawPrint(block, canvas) {
       for (let i = 0; i < n; i++) ctx.fillRect((i + 0.1) * w / n, 0, 0.45 * w / n, d);
       break;
     }
-    case 'result':
-      cornerText(label, 0.19, 0.2, w > 6 ? 0.52 : 0.39, { maxW: w - 0.86, wrap: true });
-      arrow(oppositeX(0.39), oppositeY(0.39), 0.39);
-      break;
-    case 'hash':
-      type('#', w / 2, d / 2, w * 0.8, d * 0.8, 0.95, { ...countStyle, ...center });
-      break;
-    case 'counter': {
-      const count = block.resultCount;
-      const text = w > 4 ? count + (count === 1 ? ' project' : ' projects') : label;
-      type(text, w / 2, d / 2, w - 0.35, d / 2, 0.36, { ...countStyle, ...center });
-      break;
-    }
     case 'heading':
-      cornerText(label, 0.21, 0.21, 0.6, { wrap: true });
+      cornerText(label, 0.21, 0.21, w > 6 ? 0.86 : 0.6, { wrap: true });
       break;
     case 'home':
       arrow(w / 2, d * 0.34, 0.41, -Math.PI / 2);

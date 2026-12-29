@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getNewestProjectItems, getProjectNavigation, getWorkIndexItems, isWorkCategory, resolveCategoryPageId } from '../src/core/projectNavigation.js';
+import { getNewestProjectItems, getPageIdFromHash, getProjectNavigation, getWorkCaption, getWorkIndexItems, isWorkCategory, resolveCategoryPageId } from '../src/core/projectNavigation.js';
 
 const item = (target, extra = {}) => ({ target, ...extra });
 const detail = (id, years) => ({ id, projectDetails: { metadata: { years } } });
@@ -25,15 +25,78 @@ test('only the three work categories open the directory, never a tag result or d
   for (const id of [null, 'tags', 'tag:xr-vr', 'tag:projects', 'powaiYear1']) assert.equal(isWorkCategory(id), false);
 });
 
-test('work index lists documented cases before posters and placeholders without changing gallery order', () => {
+test('route hashes retain project IDs and normalize encoded or plain tag links', () => {
+  assert.equal(getPageIdFromHash('#/liveBallData'), 'liveBallData');
+  assert.equal(getPageIdFromHash('#about'), 'about');
+  assert.equal(getPageIdFromHash('#/walkthrough3d'), 'architecturalVisualizationVr');
+  assert.equal(getPageIdFromHash('#/tag%3ATHREE.JS'), 'tag:three-js');
+  assert.equal(getPageIdFromHash('#/tag:Teaching%20%26%20Research'), 'tag:teaching-research');
+});
+
+test('empty or malformed route hashes can fall back to Home', () => {
+  for (const hash of ['', '#/', '#/%E0%A4%A', '#/tag%3A', '#/tag%3A%21']) {
+    assert.equal(getPageIdFromHash(hash), null, hash);
+  }
+});
+
+test('catalogue and gallery prioritize documented cases over newer posters and placeholders', () => {
   const category = { id: 'teaching', projectItems: ['old', 'new', 'poster', 'pending'].map(id => item(id)) };
   const poster = detail('poster', [2025]);
   poster.projectDetails.modal = { sections: [{ type: 'image' }] };
   const pending = detail('pending', [2026]);
   pending.projectDetails.placeholder = true;
   const pages = freezeTree([category, detail('old', [2022]), detail('new', [2024]), poster, pending]);
-  assert.deepEqual(targets(getWorkIndexItems(category, pages)), ['new', 'old', 'poster', 'pending']);
-  assert.deepEqual(getProjectNavigation(pages, 'new').pageIds, ['pending', 'poster', 'new', 'old']);
+  assert.deepEqual(targets(getNewestProjectItems(category, pages)), ['pending', 'poster', 'new', 'old']);
+  const order = ['new', 'old', 'poster', 'pending'];
+  assert.deepEqual(targets(getWorkIndexItems(category, pages)), order);
+  assert.equal(resolveCategoryPageId(pages, 'teaching'), order[0]);
+  for (const [index, id] of order.entries()) {
+    const navigation = getProjectNavigation(pages, id);
+    assert.deepEqual(navigation.pageIds, order);
+    assert.equal(navigation.index, index);
+    assert.equal(navigation.previousPageId, order.at(index - 1));
+    assert.equal(navigation.nextPageId, order[(index + 1) % order.length]);
+  }
+});
+
+test('work captions normalize tile titles and use a year range and credited role', () => {
+  const caption = getWorkCaption({
+    title: 'Workshop', tileTitle: '  Programming\nWorkshop ',
+    metadata: { years: [2022, '2023', { label: '2024' }], role: 'Workshop  facilitator' },
+    tags: ['P5.JS'],
+  });
+  assert.deepEqual(caption, {
+    title: 'Programming Workshop', period: '2022–2024', role: 'Workshop facilitator',
+    subtitle: '2022–2024 · Workshop facilitator',
+  });
+  assert.equal(getWorkCaption({
+    tileSubtitle: 'A hands-on programming workshop',
+    metadata: { years: [2024], role: 'Workshop facilitator' },
+  }).subtitle, '2024 · A hands-on programming workshop');
+});
+
+test('work captions fall back to two tags, then the intro heading, without dangling separators', () => {
+  const caption = getWorkCaption({
+    tileTitle: 'VR Synth +\nStep Sequencer', tags: ['THREE.JS', { label: 'TONE.JS' }, 'XR / VR'],
+    modal: { metadata: { years: [2025] }, introHeading: 'Making music through spatial interfaces.' },
+  });
+  assert.deepEqual(caption, {
+    title: 'VR Synth + Step Sequencer', period: '2025', role: 'THREE.JS · TONE.JS',
+    subtitle: '2025 · THREE.JS · TONE.JS',
+  });
+  const origami = getWorkCaption({ title: 'Origami', tags: [], modal: { introHeading: 'Folded paper studies' } });
+  assert.equal(origami.subtitle, 'Folded paper studies');
+  assert.deepEqual(getWorkCaption({}), { title: '', period: '', role: '', subtitle: '' });
+});
+
+test('placeholder captions use only supplied dates, roles and tags', () => {
+  const pending = { placeholder: true, modal: { introHeading: 'Documentation coming soon.' } };
+  assert.equal(getWorkCaption(pending).subtitle, '');
+  assert.equal(getWorkCaption({ placeholder: true }).subtitle, '');
+  const dated = { ...pending, metadata: { years: [2026] } };
+  assert.equal(getWorkCaption(dated).subtitle, '2026');
+  assert.equal(getWorkCaption({ ...dated, tags: ['XR / VR'] }).subtitle, '2026 · XR / VR');
+  assert.equal(getWorkCaption({ ...pending, metadata: { role: 'Instructor' }, tags: ['XR / VR'] }).subtitle, 'Instructor');
 });
 
 test('multiple years, full year ranges, and structured labels or IDs sort by their latest explicit year', () => {

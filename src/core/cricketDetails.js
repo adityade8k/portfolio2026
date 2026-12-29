@@ -1,10 +1,76 @@
-import { timeline } from '../data/timeline.js';
+import { timeline, tracks } from '../data/timeline.js';
+import { externalAnchor, socialLink } from './externalLinks.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+// Stretch the line segments to the height of the label. The square markers
+// stay centered and keep their size even when the text wraps.
+function timelineBranch({ branches, kinds }) {
+  const graph = element('span', 'timeline__branch');
+  graph.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${tracks.length * 40} 100`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  graph.appendChild(svg);
+  const x = lane => lane * 40 + 20;
+  // Draw a shared outline behind the colors. At a junction the straight
+  // path owns the segment from the bend to the edge of the row.
+  const turns = [];
+  const straight = [];
+  for (const [side, bend, edge] of [['above', 16, 0], ['below', 84, 101]]) {
+    for (const branch of branches) {
+      const { lane, kind } = branch;
+      const to = branch[side];
+      if (to == null) continue;
+      const start = `M${x(lane)} ${side === 'above' ? 51 : 50}`;
+      if (to === lane) {
+        straight.push({ kind, d: start + `V${edge}` });
+      } else {
+        const joins = branches.some(b => b.lane === to && b[side] === to);
+        const d = start + `V${bend}H${x(to)}` + (joins ? '' : `V${edge}`);
+        turns.push({ kind, d });
+      }
+    }
+  }
+  const segments = [...turns, ...straight];
+  const outline = document.createElementNS(svg.namespaceURI, 'path');
+  outline.classList.add('timeline__outline');
+  outline.setAttribute('d', segments.map(segment => segment.d).join(' '));
+  svg.appendChild(outline);
+  for (const { kind, d } of segments) {
+    const line = document.createElementNS(svg.namespaceURI, 'path');
+    line.classList.add('timeline__line');
+    line.setAttribute('d', d);
+    line.dataset.kind = kind;
+    svg.appendChild(line);
+  }
+  const { lane, kind } = branches.find(branch => branch.marker);
+  const node = element('span', 'timeline__node');
+  node.style.left = (lane + 0.5) * 100 / tracks.length + '%';
+  node.dataset.kind = kind;
+  if (kinds[1]) {
+    const secondary = element('span', 'timeline__secondary');
+    secondary.dataset.kind = kinds[1];
+    node.appendChild(secondary);
+  }
+  graph.appendChild(node);
+  return graph;
+}
+
+function timelineOverlap(roles) {
+  const activity = { work: 'working', teaching: 'teaching', study: 'studying' };
+  const note = element('span', 'timeline__alongside', 'While ');
+  for (const [i, { organization, kind, through }] of roles.entries()) {
+    if (i) note.append(' and ');
+    note.append(activity[kind] + ' at ', element('b', '', organization));
+    if (through) note.append(' ', element('span', 'timeline__through', 'through ' + through));
+  }
+  return note;
 }
 
 // Keep the archived content as the source of truth; only change its composition.
@@ -125,9 +191,8 @@ export class ProjectDetails {
       article.appendChild(intro);
     }
     if (overview.length) article.appendChild(this.createChapter({ sections: overview }, -1));
-    const isAbout = data.kind === 'about';
-    if (isAbout) article.appendChild(this.createTimeline());
-    chapters.forEach((chapter, index) => article.appendChild(this.createChapter(chapter, isAbout ? index + 1 : index)));
+    if (data.kind === 'about') article.appendChild(this.createTimeline());
+    chapters.forEach((chapter, index) => article.appendChild(this.createChapter(chapter, index)));
 
     const footer = this.panel('cricket-details__footer', 'left');
     const returnButton = element('button', 'cricket-return', data.returnLabel ?? 'BACK TO PROJECT');
@@ -210,7 +275,7 @@ export class ProjectDetails {
   jumpTo(selector) {
     const target = this.scroll.querySelector(selector);
     if (!target) return;
-    const container = target.closest('.cricket-chapter__heading, .cricket-cover, .timeline') ?? target;
+    const container = target.closest('.cricket-chapter__heading, .cricket-cover') ?? target;
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     container.scrollIntoView({ behavior, block: 'start' });
     if (!target.matches('video, a')) target.tabIndex = -1;
@@ -227,20 +292,18 @@ export class ProjectDetails {
     const action = getCoverAction(data.sections);
     if (data.kind === 'about') {
       const nav = element('nav', 'about-links');
-      nav.setAttribute('aria-label', 'About and contact');
-      for (const section of data.sections) {
-        if (section.type === 'link' && (section.url.endsWith('.pdf') || section.label === 'LinkedIn')) {
-          const link = this.createContent(section);
-          link.className = 'about-links__external';
-          nav.append(link);
-        }
-      }
-      for (const [selector, name] of [['#timeline-title', 'Work & study'], ['.cricket-chapter h3', 'Find me']]) {
-        const jump = element('button', '', name);
-        jump.type = 'button';
-        jump.addEventListener('click', () => this.jumpTo(selector));
-        nav.append(jump);
-      }
+      nav.setAttribute('aria-label', 'Résumé and profiles');
+      const resume = externalAnchor(data.resume.url);
+      resume.className = 'about-links__resume';
+      resume.setAttribute('aria-label', data.resume.label);
+      const arrow = element('span', 'scene-arrow', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      resume.append(
+        element('span', 'about-links__full', data.resume.label),
+        element('span', 'about-links__short', 'Résumé'),
+        arrow,
+      );
+      nav.append(resume, ...data.profiles.map(socialLink));
       titlePanel.append(nav);
     } else if (action) {
       const watch = action.type === 'video' ? element('button', '', 'Watch broadcast') : this.createContent(action);
@@ -312,19 +375,17 @@ export class ProjectDetails {
   createTimeline() {
     const section = element('section', 'timeline');
     const heading = this.panel('timeline__heading', 'left');
-    const title = element('h3', '', 'Work & study');
+    const title = element('h3', '', 'Experience');
     title.id = 'timeline-title';
     section.setAttribute('aria-labelledby', title.id);
-    heading.append(element('span', 'cricket-eyebrow', '01'), title);
+    heading.appendChild(title);
 
     const panel = this.panel('timeline__entries', 'right');
     const list = element('ol', 'timeline__list');
     for (const entry of timeline) {
       const item = element('li');
       const link = element('a', 'timeline__entry');
-      link.dataset.kind = entry.kind;
       link.href = `#/${encodeURIComponent(`tag:${entry.tag}`)}`;
-      link.setAttribute('aria-label', `${entry.organization}, ${entry.role}, ${entry.dates} (${entry.kind}). View related work`);
       link.addEventListener('click', (event) => {
         if (!this.onTag || event.defaultPrevented || event.button !== 0 ||
             event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -332,16 +393,30 @@ export class ProjectDetails {
         this.onTag(entry.tag);
       });
       const date = element('span', 'timeline__date', entry.dates);
-      date.appendChild(element('span', 'timeline__kind', entry.kind));
+      const kinds = element('span', 'timeline__kinds');
+      for (const kind of entry.kinds) {
+        const label = element('span', 'timeline__kind', kind);
+        label.dataset.kind = kind;
+        kinds.appendChild(label);
+      }
+      date.appendChild(kinds);
       const detail = element('span', 'timeline__detail');
       detail.append(element('strong', '', entry.organization), element('span', '', entry.role));
+      let label = `${entry.organization}, ${entry.role}, ${entry.dates} (${entry.kinds.join(' and ')}).`;
+      if (entry.alongside.length) {
+        const overlap = timelineOverlap(entry.alongside);
+        detail.appendChild(overlap);
+        label += ` ${overlap.textContent}.`;
+      }
+      link.setAttribute('aria-label', label + ' View related work');
       const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.classList.add('timeline__arrow');
       arrow.setAttribute('aria-hidden', 'true');
       arrow.setAttribute('viewBox', '0 0 24 24');
       const path = document.createElementNS(arrow.namespaceURI, 'path');
       path.setAttribute('d', 'M2 12h19m-8-8 8 8-8 8');
       arrow.appendChild(path);
-      link.append(date, detail, arrow);
+      link.append(timelineBranch(entry), date, detail, arrow);
       item.appendChild(link);
       list.appendChild(item);
     }
@@ -434,10 +509,9 @@ export class ProjectDetails {
       return figure;
     }
     if (section.type === 'link') {
-      const link = element('a', 'cricket-link', section.label ?? 'View project');
-      link.href = section.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      const link = externalAnchor(section.url);
+      link.className = 'cricket-link';
+      link.textContent = section.label ?? 'View project';
       const arrow = element('span', '', '↗');
       arrow.setAttribute('aria-hidden', 'true');
       link.appendChild(arrow);

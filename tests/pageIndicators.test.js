@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { generateLayout } from '../src/core/layoutEngine.js';
-import { getNewestProjectItems, getProjectNavigation } from '../src/core/projectNavigation.js';
+import { getProjectNavigation, getWorkIndexItems } from '../src/core/projectNavigation.js';
 import { createBlock } from '../src/core/blockFactory.js';
 import { TransitionManager } from '../src/core/transitionManager.js';
 import { getProjectTilePosition } from '../src/core/projectGallery.js';
@@ -141,8 +141,8 @@ function surroundingGrid(region, exclusions) {
 }
 
 for (const categoryId of ['projects', 'experiments', 'teaching']) {
-  test(`${categoryId}: balanced indicators retain targets and only the current bar is taller and colored`, () => {
-    const items = getNewestProjectItems(pages.find((page) => page.id === categoryId), pages);
+  test(`${categoryId}: indicators match the catalogue and only the current bar is taller and colored`, () => {
+    const items = getWorkIndexItems(pages.find((page) => page.id === categoryId), pages);
     items.forEach((item, currentIndex) => {
       const page = pages.find((page) => page.id === item.target);
       const projectNavigation = getProjectNavigation(pages, page.id);

@@ -35,6 +35,7 @@ export function createTagsPage(pagesData, { backTarget = 'home' } = {}) {
   }
   const assigned = new Set(catalog.keys());
   for (const value of pagesData.unassignedTags ?? []) add(value, 'topic');
+  for (const value of pagesData.unassignedYears ?? []) add(value, 'year');
 
   const tags = [...catalog.values()].sort((a, b) => {
     const kindDifference = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];

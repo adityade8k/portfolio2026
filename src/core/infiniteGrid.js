@@ -5,7 +5,13 @@ const cellWidth = 1.2;
 const cellDepth = 1;
 const gap = 0.08;
 const minimumBlockSize = 0.18;
+const minFillerHeight = 0.3;
+const maxFillerHeight = 0.75;
+export const gridRestHeight = (minFillerHeight + maxFillerHeight) / 2;
 const capacity = 16384;
+const patchPadding = 3;
+// A patch has up to four blocks. Leave additional space for pieces cut by boards.
+const patchBudget = Math.floor(capacity / 6);
 const patterns = [
   [[0, 0, 2, 2]],
   [[0, 0, 1, 2], [1, 0, 1, 2]],
@@ -20,53 +26,51 @@ function noise(x, z, seed = 0) {
 }
 
 export function getBlockFootprints(groups) {
+  const position = new THREE.Vector3();
+  return collectFootprints((append) => {
+    for (const group of groups.filter(Boolean)) {
+      group.updateMatrixWorld(true);
+      group.traverseVisible((child) => {
+        const block = child.userData.blockData;
+        if (!block || !child.userData.mesh) return;
+        child.getWorldPosition(position);
+        append(block, position.x, position.z, child.parent);
+      });
+    }
+  });
+}
+
+export function getLayoutFootprints(blocks, { x, z }) {
+  return collectFootprints((append) => {
+    for (const block of blocks) append(block, x + block.worldX, z + block.worldZ, blocks);
+  });
+}
+
+function collectFootprints(visit) {
   const footprints = [];
   const indicatorRows = new Map();
   const compositions = new Map();
-  const position = new THREE.Vector3();
-  for (const group of groups.filter(Boolean)) {
-    group.updateMatrixWorld(true);
-    // Hidden projects leave their space available to the continuous grid.
-    // A visible tile still reserves its footprint while its blocks emerge.
-    group.traverseVisible((child) => {
-      const block = child.userData.blockData;
-      if (!block || !child.userData.mesh) return;
-      child.getWorldPosition(position);
-      const footprint = {
-        minX: position.x - (block.worldW + (block.gapX ?? gap)) / 2,
-        maxX: position.x + (block.worldW + (block.gapX ?? gap)) / 2,
-        minZ: position.z - (block.worldD + gap) / 2,
-        maxZ: position.z + (block.worldD + gap) / 2,
-      };
-      if (!block.outsideProject) {
-        // The central tile is a single reserved area. Keeping it whole also
-        // lets the original grid cells refill it without thin internal slices.
-        const composition = compositions.get(child.parent);
-        if (composition) {
-          composition.minX = Math.min(composition.minX, footprint.minX);
-          composition.maxX = Math.max(composition.maxX, footprint.maxX);
-          composition.minZ = Math.min(composition.minZ, footprint.minZ);
-          composition.maxZ = Math.max(composition.maxZ, footprint.maxZ);
-        } else {
-          compositions.set(child.parent, footprint);
-        }
-      } else if (block.subtype === 'pageIndicator') {
-        // Reserve the whole indicator area, including all rows, so the grid
-        // cannot rise through later rows or split into narrow internal slivers.
-        const row = indicatorRows.get(child.parent);
-        if (row) {
-          row.minX = Math.min(row.minX, footprint.minX);
-          row.maxX = Math.max(row.maxX, footprint.maxX);
-          row.minZ = Math.min(row.minZ, footprint.minZ);
-          row.maxZ = Math.max(row.maxZ, footprint.maxZ);
-        } else {
-          indicatorRows.set(child.parent, footprint);
-        }
-      } else {
-        footprints.push(footprint);
-      }
-    });
-  }
+  visit((block, x, z, group) => {
+    const halfWidth = (block.worldW + (block.gapX ?? gap)) / 2;
+    const halfDepth = (block.worldD + gap) / 2;
+    const footprint = { minX: x - halfWidth, maxX: x + halfWidth, minZ: z - halfDepth, maxZ: z + halfDepth };
+    // Reserve each composition and indicator area as a whole so that the
+    // background does not rise between adjacent blocks or indicator rows.
+    const regions = !block.outsideProject ? compositions : block.subtype === 'pageIndicator' ? indicatorRows : null;
+    if (!regions) {
+      footprints.push(footprint);
+      return;
+    }
+    const region = regions.get(group);
+    if (region) {
+      region.minX = Math.min(region.minX, footprint.minX);
+      region.maxX = Math.max(region.maxX, footprint.maxX);
+      region.minZ = Math.min(region.minZ, footprint.minZ);
+      region.maxZ = Math.max(region.maxZ, footprint.maxZ);
+    } else {
+      regions.set(group, footprint);
+    }
+  });
   return [...compositions.values(), ...footprints, ...indicatorRows.values()];
 }
 
@@ -109,24 +113,29 @@ function subtractRegions(regions, cutouts) {
     remaining.flatMap((rect) => subtractRectangle(rect, cutout)), regions);
 }
 
-export function createGridBlocks({ minX, maxX, minZ, maxZ }, exclusions = [], inclusions = null) {
+export function createGridBlocks({ minX, maxX, minZ, maxZ, patchScale = 1 }, exclusions = [], inclusions = null) {
+  const width = cellWidth * patchScale;
+  const depth = cellDepth * patchScale;
   const clippedPieces = [];
   for (let z = minZ; z <= maxZ; z++) {
+    const near = z * 2 * depth;
+    const far = (z + 1) * 2 * depth;
+    const rowExclusions = exclusions.filter((rect) => rect.minZ < far && rect.maxZ > near);
+    const rowInclusions = inclusions?.filter((rect) => rect.minZ < far && rect.maxZ > near);
+    if (rowInclusions && !rowInclusions.length) continue;
     for (let x = minX; x <= maxX; x++) {
-      const pattern = patterns[Math.floor(noise(x, z) * patterns.length)];
-      const patch = {
-        minX: x * 2 * cellWidth, maxX: (x + 1) * 2 * cellWidth,
-        minZ: z * 2 * cellDepth, maxZ: (z + 1) * 2 * cellDepth,
-      };
-      const cutouts = exclusions.filter((rect) => overlaps(patch, rect));
-      const included = inclusions?.filter((rect) => overlaps(patch, rect));
+      const left = x * 2 * width;
+      const right = (x + 1) * 2 * width;
+      const cutouts = rowExclusions.filter((rect) => rect.minX < right && rect.maxX > left);
+      const included = rowInclusions?.filter((rect) => rect.minX < right && rect.maxX > left);
       if (included && !included.length) continue;
-      pattern.forEach(([dx, dz, width, depth], index) => {
+      const pattern = patterns[Math.floor(noise(x, z) * patterns.length)];
+      pattern.forEach(([dx, dz, spanX, spanZ], index) => {
         let pieces = [{
-          minX: (x * 2 + dx) * cellWidth,
-          maxX: (x * 2 + dx + width) * cellWidth,
-          minZ: (z * 2 + dz) * cellDepth,
-          maxZ: (z * 2 + dz + depth) * cellDepth,
+          minX: (x * 2 + dx) * width,
+          maxX: (x * 2 + dx + spanX) * width,
+          minZ: (z * 2 + dz) * depth,
+          maxZ: (z * 2 + dz + spanZ) * depth,
         }];
         if (included) pieces = intersectRegions(pieces[0], included);
         for (const cutout of cutouts) {
@@ -135,7 +144,7 @@ export function createGridBlocks({ minX, maxX, minZ, maxZ }, exclusions = [], in
         }
         clippedPieces.push(...pieces.map((piece) => ({
           ...piece,
-          height: 0.3 + noise(x, z, index + 1) * 0.45,
+          height: THREE.MathUtils.lerp(minFillerHeight, maxFillerHeight, noise(x, z, index + 1)),
         })));
       });
     }
@@ -198,6 +207,22 @@ function joinSmallPieces(pieces) {
   return pieces;
 }
 
+function getPatchScale(width, depth) {
+  // Use the viewport span so crossing a patch boundary does not change detail.
+  const padding = patchPadding * 2 + 2;
+  let scale = 1;
+  while ((Math.ceil(width / (2 * cellWidth * scale)) + padding) *
+      (Math.ceil(depth / (2 * cellDepth * scale)) + padding) > patchBudget) {
+    scale *= 2;
+  }
+  return scale;
+}
+
+function createInstanceAttribute(count, itemSize) {
+  return new THREE.InstancedBufferAttribute(new Float32Array(count * itemSize), itemSize)
+    .setUsage(THREE.DynamicDrawUsage);
+}
+
 export class InfiniteGrid extends THREE.Group {
   constructor() {
     super();
@@ -229,14 +254,13 @@ export class InfiniteGrid extends THREE.Group {
     const edgeGeometry = new THREE.InstancedBufferGeometry();
     const unitEdges = new THREE.EdgesGeometry(geometry);
     edgeGeometry.setAttribute('position', unitEdges.getAttribute('position'));
-    this.offsets = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3)
-      .setUsage(THREE.DynamicDrawUsage);
-    this.sizes = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3)
-      .setUsage(THREE.DynamicDrawUsage);
+    this.offsets = createInstanceAttribute(capacity, 3);
+    this.sizes = createInstanceAttribute(capacity, 3);
     edgeGeometry.setAttribute('instanceOffset', this.offsets);
     edgeGeometry.setAttribute('instanceSize', this.sizes);
     edgeGeometry.instanceCount = 0;
     this.edges = new THREE.LineSegments(edgeGeometry, new THREE.ShaderMaterial({
+      uniforms: { edgeOpacity: { value: 0.64 } },
       vertexShader: `
         varying vec2 viewport;
         attribute vec3 instanceOffset;
@@ -250,9 +274,10 @@ export class InfiniteGrid extends THREE.Group {
       depthWrite: false,
       fragmentShader: `
         varying vec2 viewport;
+        uniform float edgeOpacity;
         void main() {
           float fade = 0.66 + 0.22 * smoothstep(0.24, 1.0, length(viewport));
-          gl_FragColor = vec4(0.07, 0.07, 0.07, 0.64 * fade);
+          gl_FragColor = vec4(0.07, 0.07, 0.07, edgeOpacity * fade);
         }
       `,
       toneMapped: false,
@@ -260,6 +285,12 @@ export class InfiniteGrid extends THREE.Group {
     this.edges.frustumCulled = false;
     this.edges.renderOrder = 2;
     this.add(this.edges);
+  }
+
+  setOverview(amount) {
+    this.edges.material.uniforms.edgeOpacity.value = THREE.MathUtils.lerp(0.64, 0.19, amount);
+    // At overview scale a full slope offset can push low blocks behind the floor.
+    this.blocks.material.polygonOffsetFactor = 1 - amount;
   }
 
   setExclusions(exclusions) {
@@ -308,6 +339,20 @@ export class InfiniteGrid extends THREE.Group {
     });
   }
 
+  reserveInstances(count) {
+    if (count <= this.offsets.count) return;
+    // A dense set of overlapping cutouts can split more pieces than the patch budget predicts.
+    const nextCapacity = THREE.MathUtils.ceilPowerOfTwo(count);
+    this.blocks.dispose();
+    this.blocks.instanceMatrix = createInstanceAttribute(nextCapacity, 16);
+    const edgeGeometry = this.edges.geometry;
+    edgeGeometry.dispose();
+    this.offsets = createInstanceAttribute(nextCapacity, 3);
+    this.sizes = createInstanceAttribute(nextCapacity, 3);
+    edgeGeometry.setAttribute('instanceOffset', this.offsets);
+    edgeGeometry.setAttribute('instanceSize', this.sizes);
+  }
+
   update(camera) {
     camera.updateMatrixWorld();
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -321,14 +366,18 @@ export class InfiniteGrid extends THREE.Group {
         maxZ = Math.max(maxZ, this.intersection.z);
       }
     }
-    if (!Number.isFinite(minX)) return;
+    if (!Number.isFinite(minX) || !Number.isFinite(maxX - minX) || !Number.isFinite(maxZ - minZ)) return;
 
     // Generate beyond all four viewport corners, before those cells can be seen.
+    const patchScale = getPatchScale(maxX - minX, maxZ - minZ);
+    const patchWidth = cellWidth * 2 * patchScale;
+    const patchDepth = cellDepth * 2 * patchScale;
     const bounds = {
-      minX: Math.floor(minX / (cellWidth * 2)) - 3,
-      maxX: Math.ceil(maxX / (cellWidth * 2)) + 3,
-      minZ: Math.floor(minZ / (cellDepth * 2)) - 3,
-      maxZ: Math.ceil(maxZ / (cellDepth * 2)) + 3,
+      minX: Math.floor(minX / patchWidth) - patchPadding,
+      maxX: Math.ceil(maxX / patchWidth) + patchPadding,
+      minZ: Math.floor(minZ / patchDepth) - patchPadding,
+      maxZ: Math.ceil(maxZ / patchDepth) + patchPadding,
+      patchScale,
     };
     const key = JSON.stringify(bounds);
     if (key !== this.lastBounds) {
@@ -345,7 +394,7 @@ export class InfiniteGrid extends THREE.Group {
     if (progress === this.lastProgress) return;
     this.lastProgress = progress;
     const blocks = this.renderedBlocks;
-    if (blocks.length > capacity) throw new Error('Background grid exceeds its rendering capacity');
+    this.reserveInstances(blocks.length);
 
     blocks.forEach((block, index) => {
       const amount = block.transition?.progress ?? 1;

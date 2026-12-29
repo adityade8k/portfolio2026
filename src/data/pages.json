@@ -177,60 +177,42 @@
     },
     {
       "id": "projects",
+      "projectOrder": "authored",
       "projectItems": [
         {
-          "id": "fareCalculationSimulator",
-          "title": "Fare Calculation Algorithm Simulator",
-          "thumbnail": "/images/archive/fare-simulation-map.webp",
-          "target": "fareCalculationSimulator"
+          "id": "threeDPrinterDashboard",
+          "title": "3D Printer Dashboard",
+          "target": "threeDPrinterDashboard"
         },
         {
-          "id": "plasticSweeper",
-          "title": "Plastic Sweeper — Live Interactive Data Visualization",
-          "thumbnail": "/images/archive/plastic-sweeper-game.webp",
-          "target": "plasticSweeper"
+          "id": "astralProjection",
+          "title": "Astral Projection",
+          "target": "astralProjection"
         },
         {
-          "id": "animatedVideoProduction",
-          "title": "Animated Video Production",
-          "thumbnail": "/images/archive/animation-interim-ensemble.webp",
-          "target": "animatedVideoProduction"
+          "id": "mementoMoriClock",
+          "title": "Memento Mori Clock",
+          "target": "mementoMoriClock"
         },
         {
-          "id": "trainingSimulation",
-          "title": "Training Simulation Application for the Logistics Industry",
-          "thumbnail": "/images/archive/warehouse-training.webp",
-          "target": "trainingSimulation"
+          "id": "mouseCameraAction",
+          "title": "Mouse Camera Action",
+          "target": "mouseCameraAction"
         },
         {
-          "id": "radstore",
-          "title": "Radstore — RadBoards Virtual Store Experience",
-          "thumbnail": "/images/archive/radstore-interior.webp",
-          "target": "radstore"
+          "id": "thodaAurBhuno",
+          "title": "Thoda Aur Bhuno",
+          "target": "thodaAurBhuno"
         },
         {
-          "id": "walkthrough3d",
-          "title": "3D Walkthrough Application for Real Estate",
-          "thumbnail": "/images/archive/walkthrough-living-room.webp",
-          "target": "walkthrough3d"
+          "id": "makerSpaceWebsiteRevamp",
+          "title": "Maker Space Website Revamp",
+          "target": "makerSpaceWebsiteRevamp"
         },
         {
-          "id": "liveBallData",
-          "title": "Live Ball Data Visualizer for Cricket",
-          "thumbnail": "/images/archive/cricket-ball-trajectory.webp",
-          "target": "liveBallData"
-        },
-        {
-          "id": "bitsDesignSchoolShowcase2025",
-          "title": "BITS Design School Showcase 2025",
-          "thumbnail": "/images/bits-showcase/cohort-grid.webp",
-          "target": "bitsDesignSchoolShowcase2025"
-        },
-        {
-          "id": "xrToneSynthesizerBeatSequencer",
-          "title": "XR Tone Synthesizer and Beat Sequencer",
-          "thumbnail": "/images/xr-synth/slide-28-1.jpg",
-          "target": "xrToneSynthesizerBeatSequencer"
+          "id": "natureOfCodeBranchNotebook",
+          "title": "Nature of Code Branch Notebook",
+          "target": "natureOfCodeBranchNotebook"
         },
         {
           "id": "powaiYear1",
@@ -239,43 +221,52 @@
           "target": "powaiYear1"
         },
         {
-          "id": "mementoMoriClock",
-          "title": "Memento Mori Clock",
-          "target": "mementoMoriClock"
+          "id": "xrToneSynthesizerBeatSequencer",
+          "title": "XR Tone Synthesizer and Beat Sequencer",
+          "thumbnail": "/images/xr-synth/slide-28-1.jpg",
+          "target": "xrToneSynthesizerBeatSequencer"
         },
         {
-          "id": "thodaAurBhuno",
-          "title": "Thoda Aur Bhuno",
-          "target": "thodaAurBhuno"
+          "id": "bitsDesignSchoolShowcase2025",
+          "title": "BITS Design School Showcase 2025",
+          "thumbnail": "/images/bits-showcase/cohort-grid.webp",
+          "target": "bitsDesignSchoolShowcase2025"
         },
         {
-          "id": "astralProjection",
-          "title": "Astral Projection",
-          "target": "astralProjection"
+          "id": "liveBallData",
+          "title": "Live Ball Data Visualizer for Cricket",
+          "thumbnail": "/images/archive/cricket-ball-trajectory.webp",
+          "target": "liveBallData"
         },
         {
-          "id": "makerSpaceWebsiteRevamp",
-          "title": "Maker Space Website Revamp",
-          "target": "makerSpaceWebsiteRevamp"
+          "id": "radstore",
+          "title": "Radstore — RadBoards Virtual Store Experience",
+          "thumbnail": "/images/archive/radstore-interior.webp",
+          "target": "radstore"
         },
         {
-          "id": "mouseCameraAction",
-          "title": "Mouse Camera Action",
-          "target": "mouseCameraAction"
-        }
-      ],
-      "hiddenProjectItems": [
-        {
-          "id": "natureOfCodeBranchNotebook",
-          "title": "Nature of Code/ Branch Notebook",
-          "thumbnail": "/images/nature-of-code-branch-notebook.svg",
-          "target": "natureOfCodeBranchNotebook"
+          "id": "trainingSimulation",
+          "title": "Training Simulation Application for the Logistics Industry",
+          "thumbnail": "/images/archive/warehouse-training.webp",
+          "target": "trainingSimulation"
         },
         {
-          "id": "hongOrchestra",
-          "title": "Honk Orchestra",
-          "thumbnail": "/images/project-placeholder.svg",
-          "target": "hongOrchestra"
+          "id": "fareCalculationSimulator",
+          "title": "Fare Calculation Algorithm Simulator",
+          "thumbnail": "/images/archive/fare-simulation-map.webp",
+          "target": "fareCalculationSimulator"
+        },
+        {
+          "id": "animatedVideoProduction",
+          "title": "Animated Video Production",
+          "thumbnail": "/images/archive/animation-interim-ensemble.webp",
+          "target": "animatedVideoProduction"
+        },
+        {
+          "id": "plasticSweeper",
+          "title": "Plastic Sweeper — Live Interactive Data Visualization",
+          "thumbnail": "/images/archive/plastic-sweeper-game.webp",
+          "target": "plasticSweeper"
         }
       ],
       "blocks": [
@@ -547,8 +538,7 @@
               "2024"
             ],
             "organizations": [
-              "Cloudworx Studio",
-              "StanceBeam"
+              "Cloudworx Studio"
             ],
             "role": "Lead designer & developer"
           },
@@ -566,141 +556,12 @@
             "2024"
           ],
           "organizations": [
-            "Cloudworx Studio",
-            "StanceBeam"
+            "Cloudworx Studio"
           ],
           "role": "Lead designer & developer"
         },
-        "tileTitle": "StanceBeam: Cricket Broadcast"
-      }
-    },
-    {
-      "id": "walkthrough3d",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "3D Walkthrough Application for Real Estate",
-        "image": "/images/archive/walkthrough-living-room.webp",
-        "imageAlt": "A browser-based architectural walkthrough with baked lighting.",
-        "tags": [
-          "THREE.JS",
-          "XR / VR",
-          "RESEARCH"
-        ],
-        "textBlocks": [
-          "Browser-based architectural walkthroughs for desktop, mobile, and VR, with optimized models and baked lighting."
-        ],
-        "modal": {
-          "title": "3D Walkthrough Application for Real Estate",
-          "context": "Personal project · Started in 2020 · Development documented through 2025",
-          "sections": [
-            {
-              "type": "text",
-              "content": "This project began in 2020 with a question: could we experience the SketchUp models made by interior design students in VR?"
-            },
-            {
-              "type": "image",
-              "src": "/images/archive/walkthrough-living-room.webp",
-              "caption": "A browser-based architectural walkthrough with baked lighting.",
-              "alt": "A browser-based architectural walkthrough with baked lighting.",
-              "width": 1600,
-              "height": 889
-            },
-            {
-              "type": "text",
-              "content": "I wanted people to explore architectural models in an immersive, navigable space that was easy to share and available across devices. A browser-based experience made sense because it did not require specialized software or local installation."
-            },
-            {
-              "type": "heading",
-              "content": "Making the models work on the web"
-            },
-            {
-              "type": "text",
-              "content": "Early SketchUp models were highly detailed and too heavy to render smoothly. I explored reducing polygon counts and optimizing the lighting. The first versions ran on PCs and VR headsets; later, I added touchscreen-friendly navigation for mobile devices."
-            },
-            {
-              "type": "gallery",
-              "images": [
-                {
-                  "type": "image",
-                  "src": "/images/archive/walkthrough-dining-room.webp",
-                  "caption": "Dining and living spaces in the walkthrough.",
-                  "alt": "Dining and living spaces in the walkthrough.",
-                  "width": 1600,
-                  "height": 889
-                },
-                {
-                  "type": "image",
-                  "src": "/images/archive/walkthrough-bedroom.webp",
-                  "caption": "A bedroom scene with light and shadows baked into the textures.",
-                  "alt": "A bedroom scene with light and shadows baked into the textures.",
-                  "width": 1600,
-                  "height": 889
-                }
-              ]
-            },
-            {
-              "type": "heading",
-              "content": "Texture baking"
-            },
-            {
-              "type": "text",
-              "content": "Piyush Jain and I explored baking light and shadows directly into textures. This reduced the need for real-time lighting and helped us balance visual quality with performance. We iterated on the baked lighting across several versions of the environment."
-            },
-            {
-              "type": "text",
-              "content": "Texture baking was also time-consuming and highly manual. In the 2025 portfolio, I identified automating this workflow with AI as a direction for further exploration."
-            },
-            {
-              "type": "image",
-              "src": "/images/archive/walkthrough-lounge.webp",
-              "caption": "Another interior from the walkthrough experiments.",
-              "alt": "Another interior from the walkthrough experiments.",
-              "width": 1600,
-              "height": 889
-            },
-            {
-              "type": "link",
-              "label": "Explore the archived walkthrough collection",
-              "url": "https://commiep.github.io/PCLinks/"
-            }
-          ],
-          "metadata": {
-            "years": [
-              "2020"
-            ],
-            "organizations": [],
-            "role": "Development with Piyush Jain",
-            "status": "2020–ongoing"
-          },
-          "introHeading": "Exploring architecture through the browser."
-        },
-        "archiveSource": {
-          "document": "AdityaDePortfolio (Portfolio 2025)",
-          "pages": [
-            14,
-            15
-          ]
-        },
-        "link": {
-          "label": "VISIT",
-          "url": "https://commiep.github.io/PCLinks/"
-        },
-        "metadata": {
-          "years": [
-            "2020"
-          ],
-          "organizations": [],
-          "role": "Development with Piyush Jain",
-          "status": "2020–ongoing"
-        },
-        "presentation": {
-          "layout": "overview",
-          "imageSize": [
-            1600,
-            889
-          ]
-        },
-        "tileTitle": "Architectural Walkthroughs"
+        "tileTitle": "StanceBeam: Cricket Broadcast",
+        "tileSubtitle": "LBW review tool for live cricket broadcast"
       }
     },
     {
@@ -782,8 +643,7 @@
               "2022"
             ],
             "organizations": [
-              "Conscious Circle",
-              "RadBoards"
+              "Conscious Circle"
             ],
             "role": "Frontend development"
           },
@@ -805,8 +665,7 @@
             "2022"
           ],
           "organizations": [
-            "Conscious Circle",
-            "RadBoards"
+            "Conscious Circle"
           ],
           "role": "Frontend development"
         },
@@ -817,7 +676,8 @@
             515
           ]
         },
-        "tileTitle": "Radstore — Virtual Store"
+        "tileTitle": "Radstore — Virtual Store",
+        "tileSubtitle": "Product browsing and cart interactions in 3D"
       }
     },
     {
@@ -957,7 +817,8 @@
             1000
           ]
         },
-        "tileTitle": "Warehouse Training Simulation"
+        "tileTitle": "Warehouse Training Simulation",
+        "tileSubtitle": "Browser-based training for warehouse receiving"
       }
     },
     {
@@ -1060,7 +921,8 @@
             1512,
             945
           ]
-        }
+        },
+        "tileSubtitle": "An interactive yearbook for the first cohort"
       }
     },
     {
@@ -1277,7 +1139,8 @@
           "label": "TRY IT",
           "url": "https://vrbeatmaker.netlify.app/"
         },
-        "tileTitle": "VR Synth +\nStep Sequencer"
+        "tileTitle": "VR Synth +\nStep Sequencer",
+        "tileSubtitle": "Spatial interaction & audio programming"
       }
     },
     {
@@ -1363,7 +1226,7 @@
           "metadata": {
             "role": "Design and development",
             "years": [
-              "2026"
+              "2025"
             ],
             "organizations": [
               "NYU ITP",
@@ -1374,7 +1237,7 @@
         "metadata": {
           "role": "Design and development",
           "years": [
-            "2026"
+            "2025"
           ],
           "organizations": [
             "NYU ITP",
@@ -1387,7 +1250,25 @@
             1512,
             893
           ]
-        }
+        },
+        "tileSubtitle": "3D walkthrough & memory archive"
+      }
+    },
+    {
+      "id": "threeDPrinterDashboard",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "3D Printer Dashboard",
+        "placeholder": true,
+        "metadata": {
+          "years": [
+            "2027"
+          ],
+          "organizations": [
+            "NYU MakerSpace"
+          ]
+        },
+        "tileSubtitle": "Workflow optimization and compliance tracking"
       }
     },
     {
@@ -1398,41 +1279,6 @@
         "placeholder": true,
         "presentation": {
           "layout": "fillers"
-        }
-      }
-    },
-    {
-      "id": "natureOfCodeBranchNotebook",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "Nature of Code/ Branch Notebook",
-        "image": "/images/nature-of-code-branch-notebook.svg",
-        "tags": [
-          "GENERATIVE",
-          "P5.JS",
-          "ARCHIVE",
-          "CREATIVE CODING"
-        ],
-        "textBlocks": [
-          "A p5.js notebook of generative sketches and studies from Nature of Code."
-        ],
-        "modal": {
-          "title": "Nature of Code/ Branch Notebook",
-          "sections": [
-            {
-              "type": "image",
-              "src": "/images/nature-of-code-branch-notebook.svg",
-              "alt": "Nature of Code/ Branch Notebook"
-            }
-          ],
-          "metadata": {
-            "years": [
-              "2026"
-            ],
-            "organizations": [
-              "NYU ITP"
-            ]
-          }
         },
         "metadata": {
           "years": [
@@ -1442,120 +1288,41 @@
             "NYU ITP"
           ]
         },
-        "presentation": {
-          "layout": "overview",
-          "imageSize": [
-            1200.0,
-            800.0
-          ]
-        }
+        "tileSubtitle": "Our submission to the Epic Games MegaJam 2026"
       }
     },
     {
-      "id": "communion",
+      "id": "natureOfCodeBranchNotebook",
       "template": "projectDetail",
       "projectDetails": {
-        "title": "COMMUNION",
-        "image": "/images/communion.jpg",
-        "tags": [
-          "SOUND",
-          "PARTICIPATION",
-          "RITUAL"
-        ],
-        "textBlocks": [
-          "A browser-based ritual interface exploring sound, shared attention, and spatial interaction.",
-          "The project treats interface, score, and environment as one continuous browser-native system."
-        ],
-        "modal": {
-          "title": "Communion",
-          "sections": [
-            {
-              "type": "text",
-              "content": "Communion is a prototype for live browser-based participation, using 3D space as both interface and score."
-            },
-            {
-              "type": "image",
-              "src": "/images/communion.jpg",
-              "caption": "Placeholder project image."
-            }
+        "title": "Nature of Code Branch Notebook",
+        "placeholder": true,
+        "metadata": {
+          "years": [
+            "2026"
+          ],
+          "organizations": [
+            "NYU ITP"
           ]
-        }
-      },
-      "blocks": [
-        {
-          "id": "communion-title",
-          "type": "content",
-          "subtype": "header",
-          "placement": "top",
-          "size": "wide",
-          "content": {
-            "text": "COMMUNION"
-          }
         },
-        {
-          "id": "communion-text",
-          "type": "content",
-          "subtype": "text",
-          "placement": "left",
-          "size": "tall",
-          "content": {
-            "text": "A browser-based ritual interface exploring sound, shared attention, and spatial interaction."
-          }
-        },
-        {
-          "id": "communion-image",
-          "type": "content",
-          "subtype": "image",
-          "placement": "right",
-          "size": "large",
-          "content": {
-            "src": "/images/communion.jpg",
-            "alt": "Communion project placeholder"
-          }
-        },
-        {
-          "id": "communion-more",
-          "type": "moreInfo",
-          "placement": "bottom",
-          "size": "medium",
-          "content": {
-            "label": "MORE INFO"
-          },
-          "modal": {
-            "title": "Communion",
-            "sections": [
-              {
-                "type": "text",
-                "content": "Communion is a prototype for live browser-based participation, using 3D space as both interface and score."
-              },
-              {
-                "type": "image",
-                "src": "/images/communion.jpg",
-                "caption": "Placeholder project image."
-              }
-            ]
-          }
-        },
-        {
-          "id": "communion-back",
-          "type": "interaction",
-          "placement": "topLeftStack1",
-          "size": "small",
-          "content": {
-            "label": "BACK"
-          },
-          "action": {
-            "type": "back"
-          }
-        }
-      ]
+        "tileSubtitle": "A p5.js sketchbook that maps iterations visually"
+      }
     },
     {
       "id": "makerSpaceWebsiteRevamp",
       "template": "projectDetail",
       "projectDetails": {
         "title": "Maker Space Website Revamp",
-        "placeholder": true
+        "placeholder": true,
+        "metadata": {
+          "years": [
+            "2026"
+          ],
+          "organizations": [
+            "NYU MakerSpace"
+          ]
+        },
+        "tileSubtitle": "Visual redesign and platform migration"
       }
     },
     {
@@ -1574,7 +1341,8 @@
           "organizations": [
             "NYU ITP"
           ]
-        }
+        },
+        "tileSubtitle": "Third-person VR game"
       }
     },
     {
@@ -1582,7 +1350,16 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "Thoda Aur Bhuno",
-        "placeholder": true
+        "placeholder": true,
+        "metadata": {
+          "years": [
+            "2026"
+          ],
+          "organizations": [
+            "NYU ITP"
+          ]
+        },
+        "tileSubtitle": "Multisensory VR curry cooking simulator"
       }
     },
     {
@@ -1590,233 +1367,17 @@
       "template": "projectDetail",
       "projectDetails": {
         "title": "Memento Mori Clock",
-        "placeholder": true
+        "placeholder": true,
+        "metadata": {
+          "years": [
+            "2026"
+          ],
+          "organizations": [
+            "NYU ITP"
+          ]
+        },
+        "tileSubtitle": "Training an AI model to generate unique clock faces"
       }
-    },
-    {
-      "id": "spatialSketches",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "SPATIAL SKETCHES",
-        "image": "/images/spatial-sketches.jpg",
-        "tags": [
-          "PROTOTYPE",
-          "SPATIAL UI",
-          "WEBXR",
-          "STUDY"
-        ],
-        "textBlocks": [
-          "Placeholder project page for a browser-native spatial interaction study.",
-          "A set of quick tests for interface behavior, depth, and attention in browser-based 3D."
-        ],
-        "modal": {
-          "title": "Spatial Sketches",
-          "sections": [
-            {
-              "type": "text",
-              "content": "Placeholder detail content for Spatial Sketches."
-            }
-          ]
-        }
-      },
-      "blocks": [
-        {
-          "id": "spatial-sketches-title",
-          "type": "content",
-          "subtype": "header",
-          "placement": "top",
-          "size": "wide",
-          "content": {
-            "text": "SPATIAL SKETCHES",
-            "fontWeight": 700
-          }
-        },
-        {
-          "id": "spatial-sketches-text",
-          "type": "content",
-          "subtype": "text",
-          "placement": "center",
-          "size": "wide",
-          "content": {
-            "text": "Placeholder project page for a browser-native spatial interaction study.",
-            "fontWeight": 300
-          }
-        },
-        {
-          "id": "spatial-sketches-image",
-          "type": "content",
-          "subtype": "image",
-          "placement": "right",
-          "size": "medium",
-          "content": {
-            "src": "/images/spatial-sketches.jpg",
-            "alt": "Spatial Sketches placeholder"
-          }
-        },
-        {
-          "id": "spatial-sketches-back",
-          "type": "interaction",
-          "placement": "topLeftStack1",
-          "size": "small",
-          "content": {
-            "label": "BACK",
-            "fontWeight": 700
-          },
-          "action": {
-            "type": "back"
-          }
-        }
-      ]
-    },
-    {
-      "id": "signalGarden",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "SIGNAL GARDEN",
-        "image": "/images/signal-garden.jpg",
-        "tags": [
-          "AUDIOVISUAL",
-          "REAL TIME",
-          "INTERFACE",
-          "SYSTEM"
-        ],
-        "textBlocks": [
-          "Placeholder project page for a real-time audiovisual interface.",
-          "An experimental system for making signal flow, interaction, and sound visible in the browser."
-        ],
-        "modal": {
-          "title": "Signal Garden",
-          "sections": [
-            {
-              "type": "text",
-              "content": "Placeholder detail content for Signal Garden."
-            }
-          ]
-        }
-      },
-      "blocks": [
-        {
-          "id": "signal-garden-title",
-          "type": "content",
-          "subtype": "header",
-          "placement": "top",
-          "size": "wide",
-          "content": {
-            "text": "SIGNAL GARDEN",
-            "fontWeight": 700
-          }
-        },
-        {
-          "id": "signal-garden-text",
-          "type": "content",
-          "subtype": "text",
-          "placement": "center",
-          "size": "wide",
-          "content": {
-            "text": "Placeholder project page for a real-time audiovisual interface.",
-            "fontWeight": 300
-          }
-        },
-        {
-          "id": "signal-garden-image",
-          "type": "content",
-          "subtype": "image",
-          "placement": "right",
-          "size": "medium",
-          "content": {
-            "src": "/images/signal-garden.jpg",
-            "alt": "Signal Garden placeholder"
-          }
-        },
-        {
-          "id": "signal-garden-back",
-          "type": "interaction",
-          "placement": "topLeftStack1",
-          "size": "small",
-          "content": {
-            "label": "BACK",
-            "fontWeight": 700
-          },
-          "action": {
-            "type": "back"
-          }
-        }
-      ]
-    },
-    {
-      "id": "browserRituals",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "BROWSER RITUALS",
-        "image": "/images/browser-rituals.jpg",
-        "tags": [
-          "PERFORMANCE",
-          "BROWSER",
-          "CEREMONY",
-          "NETWORK"
-        ],
-        "textBlocks": [
-          "Placeholder project page for an experimental web performance system.",
-          "The project uses simple browser primitives to stage shared attention, timing, and mediated presence."
-        ],
-        "modal": {
-          "title": "Browser Rituals",
-          "sections": [
-            {
-              "type": "text",
-              "content": "Placeholder detail content for Browser Rituals."
-            }
-          ]
-        }
-      },
-      "blocks": [
-        {
-          "id": "browser-rituals-title",
-          "type": "content",
-          "subtype": "header",
-          "placement": "top",
-          "size": "wide",
-          "content": {
-            "text": "BROWSER RITUALS",
-            "fontWeight": 700
-          }
-        },
-        {
-          "id": "browser-rituals-text",
-          "type": "content",
-          "subtype": "text",
-          "placement": "center",
-          "size": "wide",
-          "content": {
-            "text": "Placeholder project page for an experimental web performance system.",
-            "fontWeight": 300
-          }
-        },
-        {
-          "id": "browser-rituals-image",
-          "type": "content",
-          "subtype": "image",
-          "placement": "right",
-          "size": "medium",
-          "content": {
-            "src": "/images/browser-rituals.jpg",
-            "alt": "Browser Rituals placeholder"
-          }
-        },
-        {
-          "id": "browser-rituals-back",
-          "type": "interaction",
-          "placement": "topLeftStack1",
-          "size": "small",
-          "content": {
-            "label": "BACK",
-            "fontWeight": 700
-          },
-          "action": {
-            "type": "back"
-          }
-        }
-      ]
     },
     {
       "id": "experiments",
@@ -1866,6 +1427,11 @@
           "id": "empireStateBuildingSimulator",
           "title": "Empire State Building Simulator",
           "target": "empireStateBuildingSimulator"
+        },
+        {
+          "id": "giberishIsOurCommonLanguage",
+          "title": "Giberish is our common language",
+          "target": "giberishIsOurCommonLanguage"
         },
         {
           "id": "fractalGeneration",
@@ -2074,48 +1640,6 @@
       "title": "Teaching & Research"
     },
     {
-      "id": "experimentPlaceholder",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "Experiment Placeholder",
-        "image": "/images/experiment-placeholder.svg",
-        "tags": [
-          "EXPERIMENT",
-          "FILLER",
-          "STUDY"
-        ],
-        "textBlocks": [
-          "Placeholder experiment page for a small browser-native study.",
-          "This space will hold process notes, technical details, interaction sketches, and documentation once the experiment is ready."
-        ],
-        "modal": {
-          "title": "Experiment Placeholder",
-          "sections": []
-        }
-      }
-    },
-    {
-      "id": "teachingPlaceholder",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "Teaching Placeholder",
-        "image": "/images/teaching-placeholder.svg",
-        "tags": [
-          "PEDAGOGY",
-          "FILLER",
-          "PEDAGOGY"
-        ],
-        "textBlocks": [
-          "Placeholder teaching page for a course, workshop, or learning tool.",
-          "This space will hold teaching context, learning objectives, session structure, student outcomes, and documentation once the entry is ready."
-        ],
-        "modal": {
-          "title": "Teaching Placeholder",
-          "sections": []
-        }
-      }
-    },
-    {
       "id": "habitAndBehaviourLab",
       "template": "projectDetail",
       "projectDetails": {
@@ -2319,10 +1843,11 @@
           "XR / VR",
           "THREE.JS",
           "PEDAGOGY",
-          "SHOWCASE"
+          "SHOWCASE",
+          "RESEARCH"
         ],
         "textBlocks": [
-          "A studio on web-ready architectural environments, with student work presented in a Three.js sandbox."
+          "A Srishti studio on web-ready 3D environments, alongside personal experiments in browser-based architectural walkthroughs."
         ],
         "modal": {
           "title": "Architectural Visualization in Virtual Reality",
@@ -2339,6 +1864,10 @@
               "alt": "Student work: an interior environment developed for the architectural visualization unit.",
               "width": 558,
               "height": 360
+            },
+            {
+              "type": "heading",
+              "content": "The studio and student work"
             },
             {
               "type": "text",
@@ -2381,6 +1910,84 @@
               "type": "link",
               "label": "Explore the student project archive",
               "url": "https://velvety-pie-f26429.netlify.app/"
+            },
+            {
+              "type": "heading",
+              "content": "Personal walkthrough experiments"
+            },
+            {
+              "type": "text",
+              "content": "The walkthroughs below are from a personal project I started in 2020, with development documented through 2025."
+            },
+            {
+              "type": "text",
+              "content": "This project began in 2020 with a question: could we experience the SketchUp models made by interior design students in VR?"
+            },
+            {
+              "type": "image",
+              "src": "/images/archive/walkthrough-living-room.webp",
+              "caption": "A browser-based architectural walkthrough with baked lighting.",
+              "alt": "A browser-based architectural walkthrough with baked lighting.",
+              "width": 1600,
+              "height": 889
+            },
+            {
+              "type": "text",
+              "content": "I wanted people to explore architectural models in an immersive, navigable space that was easy to share and available across devices. A browser-based experience made sense because it did not require specialized software or local installation."
+            },
+            {
+              "type": "heading",
+              "content": "Making the models work on the web"
+            },
+            {
+              "type": "text",
+              "content": "Early SketchUp models were highly detailed and too heavy to render smoothly. I explored reducing polygon counts and optimizing the lighting. The first versions ran on PCs and VR headsets; later, I added touchscreen-friendly navigation for mobile devices."
+            },
+            {
+              "type": "gallery",
+              "images": [
+                {
+                  "type": "image",
+                  "src": "/images/archive/walkthrough-dining-room.webp",
+                  "caption": "Dining and living spaces in the walkthrough.",
+                  "alt": "Dining and living spaces in the walkthrough.",
+                  "width": 1600,
+                  "height": 889
+                },
+                {
+                  "type": "image",
+                  "src": "/images/archive/walkthrough-bedroom.webp",
+                  "caption": "A bedroom scene with light and shadows baked into the textures.",
+                  "alt": "A bedroom scene with light and shadows baked into the textures.",
+                  "width": 1600,
+                  "height": 889
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "content": "Texture baking"
+            },
+            {
+              "type": "text",
+              "content": "Piyush Jain and I explored baking light and shadows directly into textures. This reduced the need for real-time lighting and helped us balance visual quality with performance. We iterated on the baked lighting across several versions of the environment."
+            },
+            {
+              "type": "text",
+              "content": "Texture baking was also time-consuming and highly manual. In the 2025 portfolio, I identified automating this workflow with AI as a direction for further exploration."
+            },
+            {
+              "type": "image",
+              "src": "/images/archive/walkthrough-lounge.webp",
+              "caption": "Another interior from the walkthrough experiments.",
+              "alt": "Another interior from the walkthrough experiments.",
+              "width": 1600,
+              "height": 889
+            },
+            {
+              "type": "link",
+              "label": "Explore the archived walkthrough collection",
+              "url": "https://commiep.github.io/PCLinks/"
             }
           ],
           "metadata": {
@@ -2397,7 +2004,9 @@
         "archiveSource": {
           "document": "AdityaDePortfolio (Portfolio 2025)",
           "pages": [
-            7
+            7,
+            14,
+            15
           ]
         },
         "link": {
@@ -2420,7 +2029,8 @@
             360
           ]
         },
-        "tileTitle": "Architectural Visualization in VR"
+        "tileTitle": "Architectural Visualization in VR",
+        "tileSubtitle": "Student VR environments and browser walkthroughs"
       }
     },
     {
@@ -2744,28 +2354,22 @@
           {
             "type": "text",
             "content": "As an educator, he is interested in how AI can be aligned with pedagogy, with a focus on process, experimentation, and learning through making."
-          },
+          }
+        ],
+        "resume": {
+          "label": "Résumé Spring 2027",
+          "url": "/files/Aditya_De_CV_Spring_2027.pdf"
+        },
+        "profiles": [
           {
-            "type": "heading",
-            "content": "Find me"
-          },
-          {
-            "type": "link",
-            "label": "Résumé Spring 2027",
-            "url": "/files/Aditya_De_CV_Spring_2027.pdf"
-          },
-          {
-            "type": "link",
-            "label": "Instagram",
-            "url": "https://www.instagram.com/cactus_de/"
-          },
-          {
-            "type": "link",
             "label": "GitHub",
             "url": "https://github.com/adityade8k"
           },
           {
-            "type": "link",
+            "label": "Instagram",
+            "url": "https://www.instagram.com/cactus_de/"
+          },
+          {
             "label": "LinkedIn",
             "url": "https://www.linkedin.com/in/aditya-de-94222a163/"
           }
@@ -2865,7 +2469,8 @@
             1600,
             813
           ]
-        }
+        },
+        "tileSubtitle": "How fare rules affect auto-rickshaw earnings"
       }
     },
     {
@@ -2962,7 +2567,8 @@
             889
           ]
         },
-        "tileTitle": "Plastic Sweeper"
+        "tileTitle": "Plastic Sweeper",
+        "tileSubtitle": "A puzzle game driven by live ocean plastic data"
       }
     },
     {
@@ -3084,7 +2690,16 @@
             842,
             474
           ]
-        }
+        },
+        "tileSubtitle": "Festival animation and a news explainer"
+      }
+    },
+    {
+      "id": "giberishIsOurCommonLanguage",
+      "template": "projectDetail",
+      "projectDetails": {
+        "title": "Giberish is our common language",
+        "placeholder": true
       }
     },
     {
@@ -3933,63 +3548,6 @@
       }
     },
     {
-      "id": "hongOrchestra",
-      "template": "projectDetail",
-      "projectDetails": {
-        "title": "Honk Orchestra",
-        "image": "/images/project-placeholder.svg",
-        "imageAlt": "Placeholder for Honk Orchestra; project imagery to be added.",
-        "placeholder": true,
-        "tags": [
-          "XR / VR",
-          "SOUND",
-          "MOTION"
-        ],
-        "textBlocks": [
-          "XR, sound and motion at NYU ITP. Project documentation is coming soon."
-        ],
-        "metadata": {
-          "years": [
-            "2026"
-          ],
-          "organizations": [
-            "NYU ITP"
-          ]
-        },
-        "presentation": {
-          "layout": "overview",
-          "imageSize": [
-            1200,
-            800
-          ]
-        },
-        "modal": {
-          "title": "Honk Orchestra",
-          "metadata": {
-            "years": [
-              "2026"
-            ],
-            "organizations": [
-              "NYU ITP"
-            ]
-          },
-          "introHeading": "Documentation coming soon.",
-          "sections": [
-            {
-              "type": "text",
-              "content": "XR, sound and motion at NYU ITP. Project documentation is coming soon."
-            },
-            {
-              "type": "image",
-              "src": "/images/project-placeholder.svg",
-              "alt": "Placeholder for Honk Orchestra.",
-              "caption": "Project imagery to be added."
-            }
-          ]
-        }
-      }
-    },
-    {
       "id": "nyuK12XrCohort2026",
       "template": "projectDetail",
       "projectDetails": {
@@ -4105,5 +3663,6 @@
   ],
   "unassignedTags": [
     "AI"
-  ]
+  ],
+  "unassignedYears": []
 }

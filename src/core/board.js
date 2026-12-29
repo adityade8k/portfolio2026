@@ -1,25 +1,40 @@
 import { DEFAULT_PALETTE } from './utils.js';
+import { getWorkCaption, getWorkIndexItems, isCataloguePage, workCategories } from './projectNavigation.js';
 
 const [paper, red, blue, yellow, ink] = DEFAULT_PALETTE;
-const sections = { projects: 'Projects', teaching: 'Teaching & Research', experiments: 'Experiments' };
+const tagColors = { topic: red, organization: blue, year: yellow };
 const gap = 0.08;
 const highlights = [
   ['liveBallData', 'StanceBeam', 'Cricket'],
   ['xrToneSynthesizerBeatSequencer', 'VR Synth'],
-  ['walkthrough3d', '3D Walkthroughs', '3D Tour'],
+  ['architecturalVisualizationVr', 'Architecture in VR', 'Architecture'],
 ];
 
 // Each rectangle belongs to the same x/z lattice as the infinite field.
 // The two orientations use the same content, with different physical cuts.
-export function boardSize(page, portrait) {
+export function boardSize(page, portrait, compact = false) {
   if (page.id === 'home') return portrait ? [6, 14.2] : [13.2, 9.8];
-  if (page.id === 'tags') return portrait ? [7.2, 13] : [13.2, 9];
+  if (isCataloguePage(page.id)) {
+    // Give small tag collections a frame sized for their covers. Keep the
+    // same footprint on every page so that the controls never move.
+    if (page.id.startsWith('tag:')) {
+      const count = page.projectItems.length;
+      if (portrait && count <= 1) return [7.2, count ? 8.4 : 6.4];
+      if (!portrait && !compact) {
+        if (count <= 1) return [10.8, count ? 8.7 : 6.4];
+        if (count <= 3) return [count === 2 ? 15.6 : 19.2, 7.65];
+        if (count <= 6) return [15.4, 11.6];
+      }
+    }
+    return portrait ? [7.2, 14.6] : compact ? [14.4, 5.9] : [19.2, 11];
+  }
+  if (page.id === 'tags') return portrait ? [7.2, 14] : compact ? [14.4, 7.4] : [15.2, 10.4];
   if (page.projectDetails) return portrait ? [7.2, 14] : [13.2, 8];
   return [7.2, 10];
 }
 
-function board(page, portrait) {
-  const [width, depth] = boardSize(page, portrait);
+function board(page, portrait, compact) {
+  const [width, depth] = boardSize(page, portrait, compact);
   const blocks = [];
   function put(id, rect, face, color, height, props = {}) {
     const [x, z, w, d] = rect;
@@ -30,7 +45,7 @@ function board(page, portrait) {
       worldW: w - gap, worldD: d - gap, ...props,
     });
   }
-  return { blocks, put };
+  return { blocks, put, width, depth };
 }
 
 export function homeBoard(page, portrait, pages) {
@@ -76,6 +91,160 @@ export function homeBoard(page, portrait, pages) {
       },
     });
   });
+  return blocks;
+}
+
+export function catalogueCapacity(portrait, compact) {
+  return portrait ? 5 : compact ? 4 : 10;
+}
+
+function addPageIndicators(put, [x, z, w, d], count, activeIndex, actionForPage) {
+  const pitch = w / count;
+  for (let i = 0; i < count; i++) {
+    const current = i === activeIndex;
+    put('page-' + (i + 1), [x + pitch * i, z, pitch, d], null, current ? red : paper, current ? 1.77 : 1.65, {
+      subtype: 'pageIndicator', isCurrentPage: current, pageIndex: i, action: actionForPage(i),
+    });
+  }
+}
+
+function addCataloguePager(put, [x, z, w, d], arrowWidth, pageCount, currentPage) {
+  put('previous', [x, z, arrowWidth, d], 'previous', yellow, 1.86, {
+    action: { type: 'cataloguePage', direction: -1 },
+  });
+  addPageIndicators(put, [x + arrowWidth, z, w - 2 * arrowWidth, d], pageCount, currentPage,
+    i => ({ type: 'cataloguePage', pageIndex: i }));
+  put('next', [x + w - arrowWidth, z, arrowWidth, d], 'next', yellow, 1.86, {
+    action: { type: 'cataloguePage', direction: 1 },
+  });
+}
+
+const state = target => ({ type: 'state', target });
+
+function addCategoryHeader(put, page, find, { width, header, edge, navDepth, portrait }) {
+  put('home', [0, 0, edge, navDepth], 'indexNav', ink, 1.87, {
+    content: { label: 'Home' }, action: state('home'),
+  });
+  put('tags', [width - edge, 0, edge, navDepth], 'indexNav', paper, 1.87, {
+    content: { label: 'Tags' }, action: state('tags'),
+  });
+  const tabTop = portrait ? navDepth : 0;
+  let x = portrait ? 0 : edge;
+  const tabWidth = (width - 2 * x) / (portrait ? 3 : 3.5);
+  Object.entries(workCategories).forEach(([target, title], i) => {
+    const active = target === page.id;
+    const span = tabWidth * (active && !portrait ? 1.5 : 1);
+    put('tab-' + target, [x, tabTop, span, header - tabTop], 'indexTab', [red, blue, yellow][i],
+      active ? 2.13 : 1.81, {
+        content: { label: portrait && target === 'teaching' ? 'Teaching' : title },
+        count: find(target).projectItems.length, active, action: active ? null : state(target),
+      });
+    x += span;
+  });
+}
+
+function addTagHeader(put, page, { width, header, edge, navDepth, portrait }, pagerWidth) {
+  put('back', [0, 0, edge, navDepth], 'back', ink, 1.87, {
+    content: { label: 'Back' }, action: { type: 'back', target: page.backTarget ?? 'tags' },
+  });
+  put('home', [width - edge, 0, edge, navDepth], 'home', paper, 1.87, {
+    content: { label: 'Home' }, action: state('home'),
+  });
+  const x = portrait ? 0 : edge;
+  const z = portrait ? navDepth : 0;
+  const color = tagColors[page.tagKind] ?? red;
+  put('tag', [x, z, width - x * 2 - pagerWidth, header - z], 'tagHeading', color, 1.98, {
+    content: { text: page.title }, count: page.projectItems.length,
+  });
+}
+
+export function catalogueBoard(page, portrait, pages, { compact = false, pageIndex = 0 } = {}) {
+  const { blocks, put, width, depth } = board(page, portrait, compact);
+  const find = id => pages.find(p => p.id === id);
+  const capacity = catalogueCapacity(portrait, compact);
+  const all = getWorkIndexItems(page, pages);
+  const tagged = page.id.startsWith('tag:');
+  // Category galleries have their own Next/Previous navigation. A tag can
+  // cross galleries, so every match must be reachable on the board itself.
+  const pageCount = portrait || compact || tagged ? Math.ceil(all.length / capacity) : 1;
+  const paged = pageCount > 1;
+  const currentPage = paged ? (pageIndex % pageCount + pageCount) % pageCount : 0;
+  const start = currentPage * capacity;
+  const items = all.slice(start, start + capacity).map(({ target }) => {
+    const details = find(target).projectDetails;
+    const src = details.placeholder ? null : details.image;
+    return { target, src, alt: details.imageAlt, ...getWorkCaption(details) };
+  });
+
+  const header = portrait ? 2.55 : compact ? 1.26 : 1.52;
+  const edge = portrait ? 1.75 : compact ? 1.64 : 2.16;
+  const navDepth = portrait ? 1.14 : header;
+  const frame = { width, header, edge, navDepth, portrait };
+  const footer = paged && (portrait || compact) ? (portrait ? 1.46 : 1.18) : 0;
+  const pagerWidth = paged && !footer ? 6.2 : 0;
+  if (portrait) put('title', [edge, 0, width - edge * 2, navDepth], 'heading', paper, 1.77,
+    { content: { text: 'Catalog' } });
+  if (tagged) addTagHeader(put, page, frame, pagerWidth);
+  else addCategoryHeader(put, page, find, frame);
+  if (footer) {
+    addCataloguePager(put, [0, depth - footer, width, footer], portrait ? edge : width / 4, pageCount, currentPage);
+  } else if (pagerWidth) {
+    addCataloguePager(put, [width - edge - pagerWidth, 0, pagerWidth, header], header, pageCount, currentPage);
+  }
+
+  // A cover and its caption share one hit target. Entries without artwork
+  // keep their own title and metadata on a solid key.
+  function work(index, rect, hero = false) {
+    const item = items[index];
+    const [, , w, d] = rect;
+    // A lone cover on a landscape phone fits better beside its caption.
+    const stacked = hero && Boolean(item.src) && w / d < 2.5;
+    const captionHeight = tagged ? Math.max(1.67, d * 0.28) : 1.67;
+    const art = !item.src ? null : stacked
+      ? [w - 0.2, d - captionHeight]
+      : [Math.min(w * 0.36, d * 1.47) - 0.16, d - 0.2];
+    const color = item.src ? paper : [blue, paper, red, paper, yellow][index % 5];
+    put('work-' + item.target, rect, 'work', color, hero ? 1.88 : 1.73, {
+      content: { ...item, art, stacked }, action: state(item.target),
+    });
+  }
+
+  const body = depth - header - footer;
+  if (!items.length) {
+    put('empty', [0, header, width, body], 'headline', paper, 1.65, {
+      content: { text: 'No projects yet.' },
+    });
+    return blocks;
+  }
+  if (portrait || compact || items.length < 5) {
+    const columns = portrait ? 1 : tagged && items.length === 3 ? 3 : 2;
+    const pitch = body / Math.ceil(items.length / columns);
+    items.forEach((item, i) => {
+      const row = Math.floor(i / columns);
+      const span = width / Math.min(columns, items.length - row * columns);
+      work(i, [i % columns * span, header + row * pitch, span, pitch], pitch >= 4);
+    });
+    return blocks;
+  }
+
+  // Read the three covers across the top, then down to the bottom left.
+  const twoColumns = items.length <= 6;
+  const left = twoColumns ? width / 2 : 5.6;
+  const middle = twoColumns ? width - left : 6.2;
+  const half = body / 2;
+  work(0, [0, header, left, half], true);
+  work(1, [left, header, middle, half], true);
+  work(2, [0, header + half, left, half], true);
+  const below = twoColumns ? items.length - 3 : tagged ? 2 : Math.round((items.length - 3) / 3);
+  const right = items.length - 3 - below;
+  for (let i = 0; i < below; i++) {
+    const pitch = half / below;
+    work(3 + i, [left, header + half + i * pitch, middle, pitch]);
+  }
+  for (let i = 0; i < right; i++) {
+    const pitch = body / right;
+    work(3 + below + i, [left + middle, header + i * pitch, width - left - middle, pitch]);
+  }
   return blocks;
 }
 
@@ -133,7 +302,7 @@ export function projectBoard(page, portrait) {
   });
   put('category', [backWidth, 0, end - arrowWidth * 2 - backWidth, row], 'category', paper, 1.86, {
     action: { type: 'state', target: nav.categoryId },
-    content: { text: sections[nav.categoryId] }, number: nav.index + 1, count: nav.count,
+    content: { text: workCategories[nav.categoryId] }, number: nav.index + 1, count: nav.count,
   });
   for (const [index, target] of [nav.previousPageId, nav.nextPageId].entries()) {
     const dir = index ? 'next' : 'previous';
@@ -143,13 +312,8 @@ export function projectBoard(page, portrait) {
   }
   put('explore-tags', portrait ? [4.05, 12.9, 3.15, 1.1] : [end, 0, width - end, row],
     'utility', paper, 1.81, { content: { label: 'Explore by tags' }, action: { type: 'state', target: 'tags' } });
-  const pitch = width / nav.count;
-  nav.pageIds.forEach((id, i) => {
-    const current = i === nav.index;
-    put('page-' + (i + 1), [pitch * i, row, pitch, portrait ? 0.4 : 0.35], null, current ? red : paper, current ? 1.77 : 1.65, {
-      subtype: 'pageIndicator', isCurrentPage: current, pageIndex: i, action: { type: 'project', target: id },
-    });
-  });
+  addPageIndicators(put, [0, row, width, portrait ? 0.4 : 0.35], nav.count, nav.index,
+    i => ({ type: 'project', target: nav.pageIds[i] }));
 
   if (portrait) put('bars', [0, 12.9, 4.05, 1.1], 'bars', paper, 1.25);
   const title = { content: { text: details.tileTitle ?? details.title } };
@@ -190,46 +354,55 @@ export function projectBoard(page, portrait) {
   return blocks;
 }
 
-export function directoryBoard(page, portrait, selected = 'topic') {
-  const { blocks, put } = board(page, portrait);
-  const [width, depth] = boardSize(page, portrait);
+export function directoryBoard(page, portrait, selected = 'topic', compact = false) {
+  const { blocks, put, width, depth } = board(page, portrait, compact);
+  const tabbed = portrait || compact;
+  // On landscape phones, the portrait tabs fit alongside the title.
+  const inline = compact && !portrait;
+  const header = 1.4;
+  const titleWidth = inline ? width / 2 : width;
+  const sectionTop = inline ? 0 : header;
+  const bodyTop = sectionTop + header;
+  const tabColumns = inline ? 4 : 2;
   const groups = [
-    ['topic', 'Topics', 7.2, 3, red],
-    ['organization', 'Organizations', 4.2, 1, blue],
-    ['year', 'Years', 1.8, 1, yellow],
+    ['topic', 'Topics', tabbed ? 1.9 : 8.1, 3],
+    ['organization', 'Organizations', tabbed ? 3.4 : 3.5, 1],
+    ['year', 'Years', tabbed ? 1.9 : 3.6, 2],
   ];
-  put('back', [0, 0, 1.9, 1.4], 'back', ink, 1.85, {
+  put('back', [0, 0, 1.9, header], 'back', ink, 1.85, {
     action: { type: 'back', target: page.backTarget }, content: { label: 'Back' },
   });
-  put('title', [1.9, 0, width - 1.9, 1.4], 'heading', paper, 1.65, {
+  put('title', [1.9, 0, titleWidth - 1.9, header], 'heading', paper, 1.85, {
     content: { text: 'Explore by tags' },
   });
-  let x = 0;
-  for (const [kind, label, span, cols, accent] of groups) {
-    const groupWidth = portrait ? (kind === 'organization' ? 3.4 : 1.9) : span;
-    const active = selected === kind;
-    put('group-' + kind, [x, 1.4, groupWidth, 1.05], portrait ? 'tab' : 'group',
-      portrait && active ? ink : paper, portrait && !active ? 1.84 : 1.6,
-      { content: { text: label }, accent, action: portrait ? { type: 'tagSection', kind } : null });
-    const left = portrait ? 0 : x;
-    x += groupWidth;
-    if (portrait && !active) continue;
-
+  let x = inline ? titleWidth : 0;
+  for (const [kind, label, span, desktopColumns] of groups) {
     const tags = page.tags.filter(tag => tag.kind === kind);
-    const columns = portrait ? (kind === 'topic' ? 3 : 2) : cols;
+    const active = tabbed && selected === kind;
+    put('group-' + kind, [x, sectionTop, span, header], tabbed ? 'tab' : 'group',
+      tagColors[kind], active ? 2.04 : 1.85, {
+        content: { text: label }, count: tags.length, active,
+        action: tabbed ? { type: 'tagSection', kind } : null,
+      });
+    const left = tabbed ? 0 : x;
+    x += span;
+    if (tabbed && !active) continue;
+
+    // Put the short Years row first to give the newest year more space.
+    const columns = tabbed ? tabColumns : desktopColumns;
     const rows = Math.ceil(tags.length / columns);
-    const rowDepth = (depth - 2.45) / rows;
+    const rowDepth = (depth - bodyTop) / rows;
+    const firstRowSize = kind === 'year' ? tags.length % columns || columns : columns;
+    let start = 0;
     for (let row = 0; row < rows; row++) {
-      const items = tags.slice(row * columns, row * columns + columns);
-      const weights = items.map(t => t.label.length + 6);
-      const units = weights.reduce((a, b) => a + b);
-      let start = left;
+      const rowSize = row === 0 ? firstRowSize : columns;
+      const items = tags.slice(start, start + rowSize);
+      start += rowSize;
+      const w = (tabbed ? width : span) / items.length;
       for (const [i, item] of items.entries()) {
-        const w = (portrait ? width : span) * weights[i] / units;
-        put('tag-' + item.id, [start, 2.45 + row * rowDepth, w, rowDepth], 'tag', paper, 1.76,
-          { content: { text: item.label }, action: { type: 'tag', tag: item.id }, tagKind: kind,
-            empty: page.emptyTagIds?.includes(item.id), accent });
-        start += w;
+        put('tag-' + item.id, [left + i * w, bodyTop + row * rowDepth, w, rowDepth], 'tag', paper, 1.76,
+          { content: { text: item.label }, action: { type: 'tag', tag: item.id }, tagKind: kind, tabbed,
+            empty: page.emptyTagIds?.includes(item.id) });
       }
     }
   }

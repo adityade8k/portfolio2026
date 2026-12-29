@@ -78,7 +78,7 @@ export function generateLayout(page, options = {}) {
     }
   }
 
-  blocks.push(...createFillerBlocks(occupancy, grid, palette, page));
+  blocks.push(...createFillerBlocks(occupancy, grid, palette));
   blocks.push(...createOuterFillerBlocks(grid, palette, fillerRings));
 
   return blocks.map((block) => addWorldRect(block, grid));
@@ -587,7 +587,7 @@ function isBackBlock(block) {
   return block.action?.type === 'back' || block.content?.label === 'BACK' || block.id?.endsWith('-back');
 }
 
-function createFillerBlocks(occupancy, grid, palette, page) {
+function createFillerBlocks(occupancy, grid, palette) {
   const fillers = [];
   let fillerIndex = 0;
 
@@ -618,20 +618,12 @@ function createFillerBlocks(occupancy, grid, palette, page) {
         modal: null,
       };
 
-      if (isProjectsCarouselFiller(page, filler)) {
-        filler.carouselDynamic = true;
-      }
-
       fillers.push(filler);
       fillerIndex += 1;
     }
   }
 
   return fillers;
-}
-
-function isProjectsCarouselFiller(page, filler) {
-  return (page.id === 'projects' || page.template === 'projectList') && filler.gridY >= 2 && filler.gridY <= 7;
 }
 
 function createOuterFillerBlocks(grid, palette, ringCount) {

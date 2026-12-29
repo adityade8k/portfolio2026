@@ -47,14 +47,17 @@ export function createBlock(blockData, textureLoader) {
     mesh.add(topContent);
     if (blockData.face) mesh.userData.print = topContent;
   }
-  if (blockData.face === 'highlight') {
-    const { captionHeight } = blockData.content;
+  const art = blockData.face === 'highlight'
+    ? [blockData.worldW - 0.14, blockData.worldD - blockData.content.captionHeight - 0.07]
+    : blockData.content?.art;
+  if (art) {
+    const [width, depth] = art;
     const photo = createImagePlane({
-      ...blockData,
-      worldW: blockData.worldW - 0.14,
-      worldD: blockData.worldD - captionHeight - 0.07,
+      ...blockData, worldW: width, worldD: depth,
     }, textureLoader, { scale: 1 });
-    photo.position.z = (0.07 - captionHeight) / 2;
+    const margin = blockData.face === 'highlight' ? 0.07 : 0.06;
+    photo.position.x = margin + (width - blockData.worldW) / 2;
+    photo.position.z = margin + (depth - blockData.worldD) / 2;
     mesh.add(photo);
   }
 
